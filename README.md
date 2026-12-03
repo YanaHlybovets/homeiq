@@ -1,2 +1,63 @@
-# homeiq
-Bilingual (UK/EN) utility-bill tracker for several flats: meter readings, tariffs, payments and statistics. Cloudflare Workers + D1, free tier.
+# HomeIQ
+
+A free, bilingual (Ukrainian / English) web app for tracking utility bills across several flats: meter readings, per-flat tariffs, amounts to pay, payment status, comments and month-over-month / year-over-year statistics. Built for phone and desktop, and for readers with poor eyesight.
+
+**Status:** Phase 0 (setup) of the plan in [`docs/plan.md`](docs/plan.md). The app is deployed at `homeiq.yanasworks.com` behind Cloudflare Access.
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Hosting | One Cloudflare Worker serves both the React app (static assets) and the API |
+| API | [Hono](https://hono.dev) (TypeScript) |
+| Database | Cloudflare D1 (SQLite), migrations in `migrations/` |
+| Frontend | Vite, React 19, React Router, TanStack Query, i18next |
+| Auth | Cloudflare Access (email one-time code), JWT verified again in the Worker |
+| Tests | Vitest inside the Workers runtime (`@cloudflare/vitest-plugin`) |
+| Deploy | Cloudflare Workers Builds: every merge to `main` builds, migrates and deploys. GitHub Actions runs typecheck, tests and build on every PR. |
+
+## Design decisions (so far)
+
+- **One Worker, one origin.** Static files are free and unlimited on Workers; only `/api/*` runs Worker code (`run_worker_first`), which keeps us far below the 100,000 requests/day limit.
+- **Defence in depth for login.** Cloudflare Access blocks everyone at the edge, and the Worker still verifies the `Cf-Access-Jwt-Assertion` token itself (RS256 signature against the team's certificates, issuer, audience tag, expiry) and checks the email against an allowlist kept in a Worker secret. A request that skipped Access gets `401`/`403`.
+- **No personal data in the repo.** The two users' emails, the Access team domain and audience tag are Worker secrets. A user row is created on first verified login.
+- **Several meters per service.** A flat's "Cold water" service can have a kitchen and a bathroom meter; they share the service's tariff, and their charges are summed into one bill entry.
+- **Integer money** (kopecks), integer tariffs (1/10,000 UAH) and integer meter values (thousandths): no floating-point errors. Details in the plan, section 4.
+
+## Free-tier limits (Cloudflare Free plan, checked 2026-12-03)
+
+| Service | Limit | HomeIQ usage |
+|---|---|---|
+| Workers | 100,000 requests/day, 10 ms CPU per request; static asset requests free and unlimited | A few hundred API calls a day at most |
+| D1 | 5 M rows read/day, 100 k rows written/day, 500 MB per database, Time Travel 7 days | Tiny: a few dozen entries a month |
+| Workers AI | 10,000 Neurons/day (requests fail after that on the Free plan) | Meter photos, capped per day in the app (Phase 6) |
+| Workers Builds | 3,000 build minutes/month, 1 concurrent build | About 1 minute per deploy |
+| Cloudflare Access | Free Zero Trust plan | 2 users |
+
+Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/limits/), [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/), [D1 limits](https://developers.cloudflare.com/d1/platform/limits/), [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/), [Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/), [Workers Builds limits](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/).
+
+## Develop locally
+
+Needs Node.js 22+.
+
+```sh
+npm install
+cp .dev.vars.example .dev.vars   # dev login bypass: you are DEV_USER_EMAIL
+npm run db:migrate:local
+npm run dev                      # http://localhost:5173
+npm test
+npm run typecheck
+```
+
+## Set up production (once)
+
+1. **D1:** `npx wrangler d1 create homeiq-db --location eeur`, put its id in `wrangler.jsonc`.
+2. **Cloudflare Access:** Zero Trust → Access → Applications → Add → Self-hosted. Domain `homeiq.yanasworks.com` (whole hostname, no path). Policy: Allow → Emails → the two users. Login method: One-time PIN. Copy the application's **Audience (AUD) tag**.
+3. **Worker secrets:** `npx wrangler secret put ACCESS_TEAM_DOMAIN` (e.g. `yourteam.cloudflareaccess.com`), `ACCESS_AUD`, and `ALLOWED_EMAILS` (comma-separated).
+4. **Workers Builds:** Workers & Pages → `homeiq` → Settings → Build → Connect the GitHub repo. Branch `main`, build command `npm run build`, deploy command `npm run deploy` (applies D1 migrations, then deploys). Give the build's API token **Account → D1 → Edit** as well, because the token Cloudflare creates automatically has no D1 permission.
+
+Users and their access are managed in Cloudflare Access; to add or remove a person, change both the Access policy and `ALLOWED_EMAILS`.
+
+## License
+
+MIT
