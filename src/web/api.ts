@@ -1,24 +1,77 @@
-import type { ApiError, User } from "../shared/types.ts";
+import type {
+  BillKindCreate,
+  BillKindUpdate,
+  FlatCreate,
+  FlatUpdate,
+  MeterCreate,
+  MeterReplace,
+  MeterUpdate,
+  MeUpdate,
+  ServiceCreate,
+  ServiceUpdate,
+  TariffCreate,
+} from "../shared/schemas.ts";
+import type { ApiError, BillKind, Flat, FlatService, Meter, Tariff, User } from "../shared/types.ts";
 
 export class ApiRequestError extends Error {
   readonly status: number;
   readonly code: string;
-  constructor(status: number, code: string) {
-    super(code);
+  readonly body: ApiError & Record<string, unknown>;
+  constructor(status: number, body: ApiError & Record<string, unknown>) {
+    super(body.error);
     this.status = status;
-    this.code = code;
+    this.code = body.error;
+    this.body = body;
+  }
+  /** Field-level problems from a 400 validation_error. */
+  get issues(): { path: string; code: string }[] {
+    return Array.isArray(this.body.issues) ? (this.body.issues as { path: string; code: string }[]) : [];
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`/api${path}`, { ...init, headers: { "Content-Type": "application/json", ...init?.headers } });
-  if (!res.ok) {
-    const body = (await res.json().catch(() => ({ error: "server_error" }))) as ApiError;
-    throw new ApiRequestError(res.status, body.error);
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`/api${path}`, {
+      method,
+      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiRequestError(0, { error: "network_error" });
   }
-  return (await res.json()) as T;
+  if (!res.ok) {
+    const errBody = (await res.json().catch(() => ({ error: "server_error" }))) as ApiError & Record<string, unknown>;
+    throw new ApiRequestError(res.status, errBody);
+  }
+  return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
 }
+
+const get = <T>(path: string) => request<T>("GET", path);
+const post = <T>(path: string, body: unknown) => request<T>("POST", path, body);
+const patch = <T>(path: string, body: unknown) => request<T>("PATCH", path, body);
 
 export const api = {
-  me: () => request<User>("/me"),
+  me: () => get<User>("/me"),
+  updateMe: (b: MeUpdate) => patch<User>("/me", b),
+
+  billKinds: (includeArchived = false) => get<BillKind[]>(`/bill-kinds${includeArchived ? "?include_archived=1" : ""}`),
+  createBillKind: (b: BillKindCreate) => post<BillKind>("/bill-kinds", b),
+  updateBillKind: (id: number, b: BillKindUpdate) => patch<BillKind>(`/bill-kinds/${id}`, b),
+
+  flats: (includeArchived = false) => get<Flat[]>(`/flats${includeArchived ? "?include_archived=1" : ""}`),
+  flat: (id: number) => get<Flat>(`/flats/${id}`),
+  createFlat: (b: FlatCreate) => post<Flat>("/flats", b),
+  updateFlat: (id: number, b: FlatUpdate) => patch<Flat>(`/flats/${id}`, b),
+  flatServices: (flatId: number) => get<FlatService[]>(`/flats/${flatId}/services`),
+
+  createService: (b: ServiceCreate) => post<FlatService>("/services", b),
+  updateService: (id: number, b: ServiceUpdate) => patch<FlatService>(`/services/${id}`, b),
+
+  createMeter: (b: MeterCreate) => post<Meter>("/meters", b),
+  updateMeter: (id: number, b: MeterUpdate) => patch<Meter>(`/meters/${id}`, b),
+  replaceMeter: (id: number, b: MeterReplace) => post<{ old: Meter; new: Meter }>(`/meters/${id}/replace`, b),
+
+  createTariff: (b: TariffCreate) => post<Tariff>("/tariffs", b),
+  deleteTariff: (id: number) => request<void>("DELETE", `/tariffs/${id}`),
 };

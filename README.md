@@ -2,7 +2,7 @@
 
 A free, bilingual (Ukrainian / English) web app for tracking utility bills across several flats: meter readings, per-flat tariffs, amounts to pay, payment status, comments and month-over-month / year-over-year statistics. Built for phone and desktop, and for readers with poor eyesight.
 
-**Status:** Phase 1 (data model and calculation engine) of the plan in [`docs/plan.md`](docs/plan.md). The app is deployed at `homeiq.yanasworks.com` behind Cloudflare Access.
+**Status:** Phase 2 (Admin settings) of the plan in [`docs/plan.md`](docs/plan.md). The app is deployed at `homeiq.yanasworks.com` behind Cloudflare Access.
 
 ## Stack
 
@@ -30,6 +30,7 @@ A free, bilingual (Ukrainian / English) web app for tracking utility bills acros
   - Saved readings keep **snapshots** of the previous value and price, so changing a tariff later never silently changes a saved bill. When a past entry is edited or deleted, `recalcChain` recomputes the following entry of each affected meter and zone (with its own price snapshot) and blocks the change if it would make a later consumption negative.
   - Problems come back as codes (`no_tariff`, `negative_consumption`, `missing_reading`, …), all at once, and the UI translates them.
 - **Parsing what people type** ([`src/shared/money.ts`](src/shared/money.ts)): `,` and `.` both work as the decimal separator, spaces as thousands separators; more decimals than a field holds is an error, never a silent rounding. Display: `1 234,56 грн` / `UAH 1,234.56` with non-breaking spaces.
+- **Admin API** (`/api/bill-kinds`, `/flats`, `/services`, `/meters`, `/tariffs`): every body is validated with zod (shared with the forms in [`src/shared/schemas.ts`](src/shared/schemas.ts)); unknown fields are rejected; errors are stable codes (`service_exists`, `tariff_in_use`, `method_change_needs_confirm`, field-level `issues`) that the UI translates. A meter's starting values lock once readings exist; a tariff can be deleted only while no saved entry falls in its period; changing a service's calculation method after entries exist needs an explicit confirmation (old entries keep their saved amounts). Replacing a meter is one D1 transaction: add the new meter, retire the old one and link it.
 - **Migrations are append-only**: `0001_users`, `0002_schema`, `0003_seed_bill_kinds`. Each deploy applies new ones before the new code goes live.
 
 ## Free-tier limits (Cloudflare Free plan, checked 2026-12-03)

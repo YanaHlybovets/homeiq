@@ -1,13 +1,170 @@
 {
-  "app": { "name": "HomeIQ", "tagline": "Utility bills for your flats" },
+  "app": { "name": "HomeIQ", "tagline": "Utility bills for your flats", "skipToContent": "Skip to content" },
+  "nav": { "label": "Main menu", "overview": "Overview", "flats": "Flats", "admin": "Settings" },
   "hello": {
     "greeting": "Welcome, {{name}}!",
-    "signedInAs": "You are signed in as {{email}}",
-    "next": "The app is set up. Next: flats, meters and tariffs."
+    "signedInAs": "You are signed in as {{email}}"
   },
   "state": {
     "loading": "Loading…",
     "error": "Couldn’t load the data. Check your connection and refresh the page.",
-    "forbidden": "This account doesn’t have access to HomeIQ."
+    "forbidden": "This account doesn’t have access to HomeIQ.",
+    "retry": "Try again"
+  },
+  "common": {
+    "save": "Save",
+    "saved": "Saved",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "add": "Add",
+    "delete": "Delete",
+    "confirmDelete": "Yes, delete",
+    "archive": "Archive",
+    "unarchive": "Restore from archive",
+    "archived": "Archived",
+    "showArchived": "Show archived",
+    "yes": "Yes",
+    "no": "No",
+    "optional": "optional",
+    "notes": "Notes",
+    "back": "Back"
+  },
+  "setup": {
+    "title": "Let’s get started",
+    "intro": "To work out your bills, set up your flats. You only do this once:",
+    "step1": "Add a flat",
+    "step2": "Turn on the bills that come for it",
+    "step3": "Add meters and tariffs",
+    "step4": "Enter readings every month",
+    "start": "Add your first flat"
+  },
+  "overview": {
+    "title": "Overview",
+    "yourFlats": "Your flats",
+    "comingSoon": "Monthly totals and statistics will appear here once you start entering readings.",
+    "setupFlat": "Set up"
+  },
+  "flats": {
+    "title": "Flats",
+    "none": "No flats yet.",
+    "services_one": "{{count}} bill",
+    "services_other": "{{count}} bills"
+  },
+  "admin": {
+    "title": "Settings",
+    "sections": "Settings sections",
+    "flatsTab": "Flats",
+    "kindsTab": "Bill kinds"
+  },
+  "flatForm": {
+    "name": "Flat name",
+    "nameHint": "What you call it, e.g. “Obolon” or “Mum’s flat”",
+    "address": "Address",
+    "addTitle": "New flat",
+    "addButton": "+ Add flat",
+    "details": "Flat details",
+    "archivedNotice": "This flat is archived: it isn’t shown in the overview."
+  },
+  "services": {
+    "title": "Bills for this flat",
+    "none": "No bills yet. Add the first one below.",
+    "add": "Add a bill",
+    "kind": "Bill kind",
+    "customName": "Own name",
+    "customNameHint": "Leave empty to use “{{name}}”",
+    "method": "How it’s calculated",
+    "unit": "Unit",
+    "visible": "Show on the flat page",
+    "hidden": "Hidden",
+    "notesHint": "Provider, account number, etc.",
+    "methodChangeConfirm": "This bill already has entries ({{count}}). Old entries keep the amounts they were saved with. Change how it’s calculated?",
+    "methodChangeYes": "Yes, change it",
+    "entries_one": "{{count}} entry",
+    "entries_other": "{{count}} entries"
+  },
+  "methods": {
+    "meter_single": "Meter, single rate",
+    "meter_day_night": "Meter, day and night",
+    "manual_amount": "Amount from the bill (typed in)"
+  },
+  "units": { "m3": "m³", "kwh": "kWh", "uahPer": "UAH per" },
+  "zones": { "single": "Rate", "day": "Day", "night": "Night" },
+  "meters": {
+    "title": "Meters",
+    "none": "No meters yet. Readings need a meter.",
+    "add": "Add a meter",
+    "label": "Meter name",
+    "labelHint": "E.g. “Kitchen”, “Bathroom”, “Main”",
+    "serial": "Serial number",
+    "installedOn": "Installed on",
+    "initial": "Starting reading",
+    "initialDay": "Starting reading, day",
+    "initialNight": "Starting reading, night",
+    "initialHint": "The reading on the installation date, or on the date you start tracking",
+    "active": "In use",
+    "replaced": "Replaced",
+    "replace": "Replace meter",
+    "replaceTitle": "New meter replacing “{{label}}”",
+    "replaceHint": "The old meter and its readings stay in the history. The new one counts from its own starting reading.",
+    "locked": "Starting readings can’t be changed: readings have already been saved.",
+    "needsInitial": "Enter starting readings for the new calculation method."
+  },
+  "tariffs": {
+    "title": "Tariffs",
+    "none": "No tariff yet. The amount can’t be calculated without one.",
+    "add": "New tariff",
+    "zone": "Zone",
+    "price": "Price, UAH per {{unit}}",
+    "priceHint": "E.g. 30.17",
+    "effectiveFrom": "Effective from",
+    "current": "current",
+    "inUse": "Already used in entries, so it can’t be deleted.",
+    "deleteConfirm": "Delete the tariff {{price}} from {{date}}?",
+    "historyHint": "A new tariff is added as a new row; old ones never change."
+  },
+  "kinds": {
+    "title": "Bill kinds",
+    "intro": "One list for all flats. Each flat can give a bill its own name and calculation method.",
+    "add": "Add a bill kind",
+    "code": "Code (Latin letters)",
+    "codeHint": "Lowercase letters, digits and _, e.g. “gas”",
+    "nameUk": "Name in Ukrainian",
+    "nameEn": "Name in English",
+    "defaultMethod": "Default calculation method",
+    "defaultUnit": "Default unit",
+    "noUnit": "No unit"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "network_error": "No internet connection. Check your network and try again.",
+    "validation_error": "Please check the highlighted fields.",
+    "not_found": "Not found. It may have been deleted.",
+    "forbidden": "No access.",
+    "unauthenticated": "Your session has ended. Refresh the page and sign in again.",
+    "code_exists": "A bill kind with this code already exists.",
+    "service_exists": "This flat already has this bill. Give it a different name.",
+    "method_change_needs_confirm": "Please confirm the change of calculation method.",
+    "meter_has_readings": "Starting readings can’t be changed: readings have already been saved.",
+    "meter_not_active": "This meter has already been replaced.",
+    "tariff_exists": "There is already a tariff from this date. Choose another date.",
+    "tariff_in_use": "This tariff is already used in entries, so it can’t be deleted.",
+    "server_error": "Server error. Please try again a little later."
+  },
+  "issues": {
+    "invalid": "Please check this field.",
+    "required": "Please fill in this field.",
+    "too_small": "Please fill in this field.",
+    "too_big": "This value is too long or too large.",
+    "invalid_date": "Enter a valid date.",
+    "invalid_format": "Wrong format.",
+    "invalid_value": "Choose a value from the list.",
+    "number": "Enter a number, e.g. 30.17.",
+    "unit_required": "A meter needs a unit.",
+    "unit_not_allowed": "An amount from the bill has no unit.",
+    "not_allowed": "Not needed for this calculation method.",
+    "zone_not_in_method": "This zone doesn’t fit the calculation method.",
+    "before_old_meter": "The new meter can’t be installed before the old one.",
+    "service_not_metered": "This bill is entered as an amount; it has no meter.",
+    "not_found": "Not found."
   }
 }

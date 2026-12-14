@@ -1,0 +1,36 @@
+import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
+import type { Flat } from "../../shared/types.ts";
+import { api } from "../api.ts";
+import { Loaded } from "../components/Query.tsx";
+import { SetupGuide } from "./SetupGuide.tsx";
+
+export function FlatList({ flats }: { flats: Flat[] }) {
+  const { t } = useTranslation();
+  return (
+    <ul className="card-list">
+      {flats.map((f) => (
+        <li key={f.id} className="card">
+          <h3>{f.name}</h3>
+          {f.address && <p>{f.address}</p>}
+          {/* The flat page with entries arrives in Phase 3; until then, open its setup. */}
+          <Link className="btn" to={`/admin/flats/${f.id}`}>
+            {t("overview.setupFlat")}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Flats() {
+  const { t } = useTranslation();
+  const flats = useQuery({ queryKey: ["flats"], queryFn: () => api.flats() });
+  return (
+    <>
+      <h1>{t("flats.title")}</h1>
+      <Loaded query={flats}>{(list) => (list.length === 0 ? <SetupGuide /> : <FlatList flats={list} />)}</Loaded>
+    </>
+  );
+}
