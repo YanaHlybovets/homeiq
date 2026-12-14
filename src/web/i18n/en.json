@@ -74,7 +74,8 @@
     "title": "Settings",
     "sections": "Settings sections",
     "flatsTab": "Flats",
-    "kindsTab": "Bill kinds"
+    "kindsTab": "Bill kinds",
+    "usersTab": "Users"
   },
   "flatForm": {
     "name": "Flat name",
@@ -180,7 +181,8 @@
     "server_error": "Server error. Please try again a little later.",
     "calculation_error": "Couldn’t calculate the amount. Check the readings.",
     "next_entry_negative": "Not possible: the next entry on {{checked_on}} would then have a lower reading than this one. Check the value, or edit that entry first.",
-    "entry_method_changed": "This bill’s calculation method has changed, so the readings of this old entry can’t be edited. You can still change the comment and payment."
+    "entry_method_changed": "This bill’s calculation method has changed, so the readings of this old entry can’t be edited. You can still change the comment and payment.",
+    "invalid_json": "The form data couldn’t be read. Refresh the page and try again."
   },
   "issues": {
     "invalid": "Please check this field.",
@@ -278,5 +280,21 @@
     "flatMonthlyTitle": "Totals by month: this year and last year",
     "consumptionTitle": "{{name}}: consumption by month, {{unit}}",
     "byServiceTitle": "Yearly totals by bill, {{year}}"
+  },
+  "prefs": {
+    "language": "Language",
+    "textSize": "Text size",
+    "size100": "Normal text",
+    "size125": "Larger text",
+    "size150": "Largest text",
+    "notSaved": "Couldn’t save the setting. Check your connection."
+  },
+  "users": {
+    "title": "Users",
+    "intro": "Change how the app addresses each of you, and the default language. Each person picks their own text size at the top of the page.",
+    "displayName": "Name in the app",
+    "displayNameHint": "How the app addresses you, e.g. “Yana” or “Mum”",
+    "language": "Language",
+    "notListed": "A person appears here after their first sign-in. Who can sign in is set in Cloudflare Access (see the README)."
   }
 }

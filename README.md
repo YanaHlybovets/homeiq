@@ -2,7 +2,7 @@
 
 A free, bilingual (Ukrainian / English) web app for tracking utility bills across several flats: meter readings, per-flat tariffs, amounts to pay, payment status, comments and month-over-month / year-over-year statistics. Built for phone and desktop, and for readers with poor eyesight.
 
-**Status:** Phase 4 (statistics) of the plan in [`docs/plan.md`](docs/plan.md). The app is deployed at `homeiq.yanasworks.com` behind Cloudflare Access.
+**Status:** Phase 5 (languages and accessibility) of the plan in [`docs/plan.md`](docs/plan.md). The app is deployed at `homeiq.yanasworks.com` behind Cloudflare Access.
 
 ## Stack
 
@@ -34,6 +34,8 @@ A free, bilingual (Ukrainian / English) web app for tracking utility bills acros
 - **Entries** (`/api/entries`): saving runs the shared calculation engine on the server (the form's live preview uses the same code), stores snapshots on every reading, and recalculates the following entry of each affected meter and zone, all in one D1 batch (one transaction). The response lists every other entry whose amount changed, and the page shows that list. Adding an entry between two others, changing a date, editing or deleting all go through the same chain recalculation; an edit that would make a later reading lower than an earlier one is refused (`next_entry_negative`). Deletes are soft (`deleted_at`).
 - **Statistics** (`/api/stats/overview`, `/api/stats/flat/:id`) are plain SQL aggregations over non-deleted entries of non-archived flats, grouped by `period` (the month of the check date). A test seeds two years of sample data and compares every number with independent SQL written against `checked_on` date ranges.
 - **Charts** (Recharts) load as a separate chunk only on pages that show them. Colours come from a validated colour-blind-safe palette (fixed order: colour follows the flat, never its rank); every chart has a text legend, hover tooltips, and a table view; last year is a dashed grey line so this year stands out.
+- **Languages**: every UI text lives in `src/web/i18n/uk.json` / `en.json`; a test checks both files have the same keys (Ukrainian with all four plural forms), that every key the code uses exists, and that every API error code has a message. **УКР / ENG** and text size **A / A+ / A++** are saved per user (`PATCH /api/me`) and remembered on the device, so a page opens in the right language without flashing the other one.
+- **Accessibility**: Lighthouse accessibility **100** on every page; axe (WCAG 2.2 AA + best practices) clean on states Lighthouse can't reach (open entry dialog, field errors, open setup forms, charts as tables, English at A++). No horizontal scrolling at A++ on a 390 px phone, at A++ with 200% browser zoom, or at 320 px. Layouts flow by content rather than `rem` breakpoints, because media queries ignore the app's own text size.
 - **Migrations are append-only**: `0001_users`, `0002_schema`, `0003_seed_bill_kinds`. Each deploy applies new ones before the new code goes live.
 
 ## Free-tier limits (Cloudflare Free plan, checked 2026-12-03)
