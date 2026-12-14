@@ -2,7 +2,7 @@
 
 A free, bilingual (Ukrainian / English) web app for tracking utility bills across several flats: meter readings, per-flat tariffs, amounts to pay, payment status, comments and month-over-month / year-over-year statistics. Built for phone and desktop, and for readers with poor eyesight.
 
-**Status:** Phase 0 (setup) of the plan in [`docs/plan.md`](docs/plan.md). The app is deployed at `homeiq.yanasworks.com` behind Cloudflare Access.
+**Status:** Phase 1 (data model and calculation engine) of the plan in [`docs/plan.md`](docs/plan.md). The app is deployed at `homeiq.yanasworks.com` behind Cloudflare Access.
 
 ## Stack
 
@@ -23,6 +23,14 @@ A free, bilingual (Ukrainian / English) web app for tracking utility bills acros
 - **No personal data in the repo.** The two users' emails, the Access team domain and audience tag are Worker secrets. A user row is created on first verified login.
 - **Several meters per service.** A flat's "Cold water" service can have a kitchen and a bathroom meter; they share the service's tariff, and their charges are summed into one bill entry.
 - **Integer money** (kopecks), integer tariffs (1/10,000 UAH) and integer meter values (thousandths): no floating-point errors. Details in the plan, section 4.
+- **A pure calculation engine** ([`src/shared/calc.ts`](src/shared/calc.ts)): no database or HTTP code, so every rule is unit-tested on its own, and the same code can run in the browser for the live preview and in the Worker when saving.
+  - Each line (meter × zone) is rounded to kopecks *half away from zero*, then lines are added. The intermediate product uses `BigInt`, so it is exact for any realistic value.
+  - The previous value of a meter is its latest reading *before* the entry, ordered by date and then entry id (two checks on the same day stay in the order they were made); with no earlier reading it is the meter's initial value. A replacement meter is a new meter with its own initial value.
+  - The tariff is the one with the latest `effective_from` on or before the check date. New prices add rows; old ones are never overwritten.
+  - Saved readings keep **snapshots** of the previous value and price, so changing a tariff later never silently changes a saved bill. When a past entry is edited or deleted, `recalcChain` recomputes the following entry of each affected meter and zone (with its own price snapshot) and blocks the change if it would make a later consumption negative.
+  - Problems come back as codes (`no_tariff`, `negative_consumption`, `missing_reading`, …), all at once, and the UI translates them.
+- **Parsing what people type** ([`src/shared/money.ts`](src/shared/money.ts)): `,` and `.` both work as the decimal separator, spaces as thousands separators; more decimals than a field holds is an error, never a silent rounding. Display: `1 234,56 грн` / `UAH 1,234.56` with non-breaking spaces.
+- **Migrations are append-only**: `0001_users`, `0002_schema`, `0003_seed_bill_kinds`. Each deploy applies new ones before the new code goes live.
 
 ## Free-tier limits (Cloudflare Free plan, checked 2026-12-03)
 
