@@ -1,0 +1,40 @@
+{
+  "name": "homeiq",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src/web",
+    "types": "wrangler types --strict-vars=false src/worker/worker-configuration.d.ts",
+    "db:migrate:local": "wrangler d1 migrations apply homeiq-db --local -c wrangler.jsonc",
+    "db:migrate:remote": "wrangler d1 migrations apply homeiq-db --remote -c wrangler.jsonc",
+    "deploy": "npm run db:migrate:remote && wrangler deploy",
+    "tail": "wrangler tail homeiq"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.108.4",
+    "hono": "^4.13.23",
+    "i18next": "^27.2.10",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-i18next": "^18.0.3",
+    "react-router": "^8.5.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.70.2",
+    "@cloudflare/vitest-plugin": "^1.10.2",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.170.0"
+  }
+}

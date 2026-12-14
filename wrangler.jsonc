@@ -1,0 +1,37 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // One Worker serves the whole app: the built React files (static assets,
+  // free and not counted as Worker requests) and the Hono API under /api.
+  "name": "homeiq",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+
+  // Only reachable on the custom domain, which sits behind Cloudflare Access.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "homeiq.yanasworks.com", "custom_domain": true }],
+
+  // The Vite plugin fills in the assets directory at build time.
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // Production D1 (region EEUR). `npm run dev` and tests use a local copy.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "homeiq-db",
+      "database_id": "94f2efc6-df57-41ee-ac02-ee7e04e65f85",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Non-secret settings. Secrets (ACCESS_TEAM_DOMAIN, ACCESS_AUD,
+  // ALLOWED_EMAILS) are set with `wrangler secret put`, never in the repo.
+  // Local dev overrides ENVIRONMENT from the local vars file (see the example).
+  "vars": {
+    "ENVIRONMENT": "prod"
+  }
+}

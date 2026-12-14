@@ -1,0 +1,40 @@
+# HomeIQ: Claude Code instructions
+
+Bilingual (Ukrainian default, English) utility-bill tracker for several flats: meter readings, per-flat tariffs, amounts, payment status, statistics. Two users (the owner and her mom), both with full access; one of them has poor eyesight, so readability rules are requirements, not polish. The full brief and build phases: `docs/plan.md`. Follow the phases in order and check each one's acceptance criteria.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `src/worker/` | Hono API on Cloudflare Workers (`index.ts`, `auth.ts`, `access.ts`, `db.ts`, `routes/`) |
+| `src/shared/` | Code used by both sides: types, later `calc.ts` / `money.ts` / zod schemas. No DB or HTTP code in `calc.ts`. |
+| `src/web/` | React app (Vite, React Router, TanStack Query, i18next). Own `tsconfig.json` with DOM types. |
+| `migrations/` | D1 migrations, append-only |
+| `test/` | Vitest in the Workers runtime (`@cloudflare/vitest-plugin`), fresh local D1 per file |
+| `docs/plan.md` | The product brief and phases |
+
+## Commands
+
+```sh
+npm run dev               # app + API on http://localhost:5173 (first copy .dev.vars.example to .dev.vars)
+npm test                  # all tests
+npm run typecheck         # Worker + web
+npm run build             # production build into dist/
+npm run db:migrate:local  # apply migrations to the local D1
+npm run types             # regenerate src/worker/worker-configuration.d.ts after editing wrangler.jsonc
+```
+
+## Rules for this project
+
+- **$0/month.** Cloudflare free tier only; check the limits table in `README.md` before adding anything that reads or writes a lot.
+- **Money and quantities are integers**: kopecks (`amount_kop`), tariffs in 1/10,000 UAH (`price_e4`), meter values in thousandths (`value_milli`). Never floats in storage or calculations.
+- **One flat service can have several meters** (e.g. kitchen + bathroom cold water). They share the service's tariff; their line amounts are summed into one entry.
+- **Saved readings keep snapshots** (`prev_value_milli`, `price_e4`); later tariff changes never change saved entries.
+- **Migrations are append-only**: add `migrations/000N_*.sql`, never edit one already applied. Workers Builds applies them on deploy (`npm run deploy`).
+- **Auth**: every `/api/*` request verifies the Cloudflare Access JWT (`src/worker/access.ts`). The `DEV_USER_EMAIL` bypass works only when `ENVIRONMENT=dev`. Never weaken this.
+- **Bound SQL parameters only; validate every input with zod.**
+- **No hard-coded UI text**: everything goes in `src/web/i18n/uk.json` and `en.json`. API errors are stable codes (`{ "error": "code" }`) that the UI translates.
+- **Accessibility**: base font ≥ 19 px, body text contrast ≥ 7:1, touch targets ≥ 48 px, status never by colour alone, a `<label>` for every input, works at A++ (150%) and 200% zoom.
+- **Secrets** (`ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `ALLOWED_EMAILS`) are Worker secrets, never in the repo. The users' emails never go in the repo.
+- **Flow:** branch → typecheck + tests → commit → PR → the owner merges → Workers Builds deploys `main` to https://homeiq.yanasworks.com.
+- Check UI changes with headless Chrome screenshots (about 500 px wide and desktop) before opening a PR.

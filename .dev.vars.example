@@ -1,0 +1,4 @@
+# Local development only. Copy this file to `.dev.vars` (git-ignored).
+# With ENVIRONMENT=dev the API skips Cloudflare Access and logs you in as DEV_USER_EMAIL.
+ENVIRONMENT=dev
+DEV_USER_EMAIL=dev@example.com

@@ -1,0 +1,13 @@
+{
+  "app": { "name": "HomeIQ", "tagline": "Utility bills for your flats" },
+  "hello": {
+    "greeting": "Welcome, {{name}}!",
+    "signedInAs": "You are signed in as {{email}}",
+    "next": "The app is set up. Next: flats, meters and tariffs."
+  },
+  "state": {
+    "loading": "Loading…",
+    "error": "Couldn’t load the data. Check your connection and refresh the page.",
+    "forbidden": "This account doesn’t have access to HomeIQ."
+  }
+}
