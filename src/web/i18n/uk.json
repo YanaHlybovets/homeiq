@@ -52,7 +52,19 @@
     "yourFlats": "Ваші квартири",
     "comingSoon": "Суми й статистика за всі квартири з’являться тут у наступному оновленні. Поки що відкрийте квартиру, щоб вносити показники.",
     "setupFlat": "Налаштувати",
-    "open": "Відкрити"
+    "open": "Відкрити",
+    "period": "Період",
+    "month": "Місяць",
+    "monthTotal": "Разом за {{month}}",
+    "unpaidTotal": "Не оплачено",
+    "unpaidCount_one": "✗ {{count}} рахунок",
+    "unpaidCount_few": "✗ {{count}} рахунки",
+    "unpaidCount_many": "✗ {{count}} рахунків",
+    "unpaidCount_other": "✗ {{count}} рахунку",
+    "allPaid": "✓ Усе оплачено",
+    "yearTotal": "Разом за {{year}} рік",
+    "unpaidTitle": "Неоплачені рахунки",
+    "noEntries": "Цього місяця записів немає"
   },
   "flats": {
     "title": "Квартири",
@@ -104,7 +116,8 @@
   "units": {
     "m3": "м³",
     "kwh": "кВт·год",
-    "uahPer": "грн за"
+    "uahPer": "грн за",
+    "uah": "грн"
   },
   "zones": {
     "single": "Тариф",
@@ -259,5 +272,21 @@
     "recalculatedLine": "{{date}}: було {{old}}, стало {{new}}",
     "deleteConfirm": "Видалити цей запис?",
     "close": "Закрити"
+  },
+  "charts": {
+    "title": "Статистика",
+    "showTable": "Показати таблицею",
+    "showChart": "Показати графік",
+    "month": "Місяць",
+    "total": "Разом",
+    "share": "Частка",
+    "noData": "Даних за цей рік немає.",
+    "last12Title": "Суми за останні 12 місяців, по квартирах",
+    "yoyTitle": "Цей рік і минулий: суми по місяцях",
+    "byKindTitle": "За видами рахунків, {{year}}",
+    "flatTitle": "Статистика квартири",
+    "flatMonthlyTitle": "Суми по місяцях: цей рік і минулий",
+    "consumptionTitle": "{{name}}: спожито по місяцях, {{unit}}",
+    "byServiceTitle": "Разом за рік по рахунках, {{year}}"
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMilli, formatPriceE4, formatUah, parseAmountKop, parseDecimal, parseMilli, parsePriceE4, todayInKyiv, toInput } from "../src/shared/money.ts";
+import { formatAmount, formatMilli, formatPriceE4, formatUah, parseAmountKop, parseDecimal, parseMilli, parsePriceE4, todayInKyiv, toInput } from "../src/shared/money.ts";
 
 const NBSP = " ";
 
@@ -109,5 +109,12 @@ describe("todayInKyiv", () => {
   it("uses Kyiv's calendar date, not UTC", () => {
     expect(todayInKyiv(new Date("2026-12-31T22:30:00Z"))).toBe("2027-01-01"); // 00:30 in Kyiv
     expect(todayInKyiv(new Date("2026-07-01T20:59:00Z"))).toBe("2026-07-01"); // 23:59 summer time
+  });
+});
+
+describe("formatAmount", () => {
+  it("is formatUah without the currency", () => {
+    expect(formatAmount(123456, "uk")).toBe("1 234,56");
+    expect(formatAmount(123456, "en")).toBe("1,234.56");
   });
 });

@@ -2,7 +2,7 @@
 
 A free, bilingual (Ukrainian / English) web app for tracking utility bills across several flats: meter readings, per-flat tariffs, amounts to pay, payment status, comments and month-over-month / year-over-year statistics. Built for phone and desktop, and for readers with poor eyesight.
 
-**Status:** Phase 3 (flat page: entries) of the plan in [`docs/plan.md`](docs/plan.md). The app is deployed at `homeiq.yanasworks.com` behind Cloudflare Access.
+**Status:** Phase 4 (statistics) of the plan in [`docs/plan.md`](docs/plan.md). The app is deployed at `homeiq.yanasworks.com` behind Cloudflare Access.
 
 ## Stack
 
@@ -32,6 +32,8 @@ A free, bilingual (Ukrainian / English) web app for tracking utility bills acros
 - **Parsing what people type** ([`src/shared/money.ts`](src/shared/money.ts)): `,` and `.` both work as the decimal separator, spaces as thousands separators; more decimals than a field holds is an error, never a silent rounding. Display: `1 234,56 грн` / `UAH 1,234.56` with non-breaking spaces.
 - **Admin API** (`/api/bill-kinds`, `/flats`, `/services`, `/meters`, `/tariffs`): every body is validated with zod (shared with the forms in [`src/shared/schemas.ts`](src/shared/schemas.ts)); unknown fields are rejected; errors are stable codes (`service_exists`, `tariff_in_use`, `method_change_needs_confirm`, field-level `issues`) that the UI translates. A meter's starting values lock once readings exist; a tariff can be deleted only while no saved entry falls in its period; changing a service's calculation method after entries exist needs an explicit confirmation (old entries keep their saved amounts). Replacing a meter is one D1 transaction: add the new meter, retire the old one and link it.
 - **Entries** (`/api/entries`): saving runs the shared calculation engine on the server (the form's live preview uses the same code), stores snapshots on every reading, and recalculates the following entry of each affected meter and zone, all in one D1 batch (one transaction). The response lists every other entry whose amount changed, and the page shows that list. Adding an entry between two others, changing a date, editing or deleting all go through the same chain recalculation; an edit that would make a later reading lower than an earlier one is refused (`next_entry_negative`). Deletes are soft (`deleted_at`).
+- **Statistics** (`/api/stats/overview`, `/api/stats/flat/:id`) are plain SQL aggregations over non-deleted entries of non-archived flats, grouped by `period` (the month of the check date). A test seeds two years of sample data and compares every number with independent SQL written against `checked_on` date ranges.
+- **Charts** (Recharts) load as a separate chunk only on pages that show them. Colours come from a validated colour-blind-safe palette (fixed order: colour follows the flat, never its rank); every chart has a text legend, hover tooltips, and a table view; last year is a dashed grey line so this year stands out.
 - **Migrations are append-only**: `0001_users`, `0002_schema`, `0003_seed_bill_kinds`. Each deploy applies new ones before the new code goes live.
 
 ## Free-tier limits (Cloudflare Free plan, checked 2026-12-03)
@@ -55,6 +57,7 @@ npm install
 cp .dev.vars.example .dev.vars   # dev login bypass: you are DEV_USER_EMAIL
 npm run db:migrate:local
 npm run dev                      # http://localhost:5173
+npm run seed:sample -- http://localhost:5173   # optional: two years of sample data (local only)
 npm test
 npm run typecheck
 ```

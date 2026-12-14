@@ -148,3 +148,44 @@ export interface PreviousValues {
   /** Price per zone in effect on the date; null = no tariff yet. */
   prices: Partial<Record<Zone, number | null>>;
 }
+
+export interface UnpaidEntry {
+  id: number;
+  flat_id: number;
+  flat_name: string;
+  flat_service_id: number;
+  service_name_uk: string;
+  service_name_en: string;
+  custom_name: string | null;
+  checked_on: string;
+  amount_kop: number;
+}
+
+export interface OverviewStats {
+  period: string; // YYYY-MM selected
+  month_total_kop: number;
+  year_total_kop: number;
+  /** Every unpaid entry, whatever its month, oldest first. */
+  unpaid: { total_kop: number; count: number; entries: UnpaidEntry[] };
+  flats: { flat_id: number; name: string; month_total_kop: number; paid_count: number; unpaid_count: number }[];
+  /** The 12 months ending with the selected one; amounts per flat id. */
+  last12: { period: string; by_flat: Record<string, number> }[];
+  /** Month 1–12 of the selected year and the year before. */
+  yoy: { month: number; this_year_kop: number; last_year_kop: number }[];
+  by_kind: { bill_kind_id: number; name_uk: string; name_en: string; total_kop: number }[];
+}
+
+export interface FlatStats {
+  flat_id: number;
+  year: number;
+  monthly: { month: number; this_year_kop: number; last_year_kop: number }[];
+  by_service: { flat_service_id: number; name_uk: string; name_en: string; custom_name: string | null; this_year_kop: number; last_year_kop: number }[];
+  consumption: {
+    flat_service_id: number;
+    name_uk: string;
+    name_en: string;
+    custom_name: string | null;
+    unit: Unit | null;
+    months: { month: number; this_year_milli: number; last_year_milli: number }[];
+  }[];
+}

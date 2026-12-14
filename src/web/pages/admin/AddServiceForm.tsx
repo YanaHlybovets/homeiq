@@ -5,7 +5,7 @@ import type { CalcMethod, Unit } from "../../../shared/types.ts";
 import { api } from "../../api.ts";
 import { FormStatus, Select, TextInput, useFieldError } from "../../components/Form.tsx";
 import { kindName, useLocale } from "../../format.ts";
-import { CALC_METHODS, UNITS } from "../../../shared/schemas.ts";
+import { CALC_METHODS, UNITS } from "../../../shared/constants.ts";
 
 export function AddServiceForm({ flatId }: { flatId: number }) {
   const { t } = useTranslation();

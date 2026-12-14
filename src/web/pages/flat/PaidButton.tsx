@@ -23,7 +23,10 @@ export function PaidButton({ entry }: { entry: Entry }) {
   const qc = useQueryClient();
   const toggle = useMutation({
     mutationFn: () => api.setPaid(entry.id, entry.is_paid ? { is_paid: false } : { is_paid: true, paid_on: today() }),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ["entries", entry.flat_id] }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["entries", entry.flat_id] });
+      void qc.invalidateQueries({ queryKey: ["stats"] });
+    },
   });
   const what = { name: serviceNameOfEntry(entry, locale), date: fmt.date(entry.checked_on) };
   return (
