@@ -47,47 +47,70 @@ async function keysFor(url: string, now: number, fetcher: JwksFetcher, refresh: 
   return keys;
 }
 
-/** Parses the ALLOWED_EMAILS secret ("a@x.com, b@y.com") into lowercase emails. */
+/** Parses the ALLOWED_EMAILS secret ("a@x.com, b@y.com") into lowercase emails; also tolerates quotes or <> typed around them. */
 export function parseEmails(list: string | undefined): string[] {
   return (list ?? "")
     .split(",")
-    .map((e) => e.trim().toLowerCase())
+    .map((e) => e.trim().replace(/^["'<]+|["'>]+$/g, "").trim().toLowerCase())
     .filter(Boolean);
 }
 
-/** Returns the verified, allowlisted email (lowercase), or null. Never throws for a bad token. */
+/** Why a token was rejected. Safe to log: contains no email or token data. */
+export type RejectReason =
+  | "not_configured"
+  | "malformed"
+  | "bad_header"
+  | "unknown_key"
+  | "certs_error"
+  | "bad_signature"
+  | "wrong_issuer"
+  | "wrong_audience"
+  | "expired"
+  | "not_yet_valid"
+  | "email_not_allowed";
+
+export type VerifyResult = { ok: true; email: string } | { ok: false; reason: RejectReason };
+
+/** Verifies the token and returns the allowlisted email (lowercase), or why it was rejected. Never throws. */
 export async function verifyAccessJwt(
   token: string,
   config: AccessConfig,
   now = Math.floor(Date.now() / 1000),
   fetcher: JwksFetcher = defaultJwksFetcher,
-): Promise<string | null> {
-  try {
-    if (!config.teamDomain || !config.aud || config.emails.length === 0) return null;
-    const parts = token.split(".");
-    if (parts.length !== 3) return null;
-    const [h = "", p = "", s = ""] = parts;
-    const header = b64urlJson(h);
-    const payload = b64urlJson(p);
-    if (header.alg !== "RS256" || typeof header.kid !== "string") return null;
+): Promise<VerifyResult> {
+  const reject = (reason: RejectReason): VerifyResult => ({ ok: false, reason });
+  if (!config.teamDomain || !config.aud || config.emails.length === 0) return reject("not_configured");
 
+  let h: string, p: string, s: string, header: Record<string, unknown>, payload: Record<string, unknown>;
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return reject("malformed");
+    [h = "", p = "", s = ""] = parts as [string, string, string];
+    header = b64urlJson(h);
+    payload = b64urlJson(p);
+  } catch {
+    return reject("malformed");
+  }
+  if (header.alg !== "RS256" || typeof header.kid !== "string") return reject("bad_header");
+
+  let valid: boolean;
+  try {
     const certs = `https://${config.teamDomain}/cdn-cgi/access/certs`;
     let jwk = (await keysFor(certs, now, fetcher, false)).find((k) => k.kid === header.kid);
     if (!jwk) jwk = (await keysFor(certs, now, fetcher, true)).find((k) => k.kid === header.kid); // keys rotate
-    if (!jwk) return null;
-
+    if (!jwk) return reject("unknown_key");
     const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
-    const valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64urlBytes(s), new TextEncoder().encode(`${h}.${p}`));
-    if (!valid) return null;
-
-    const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
-    if (payload.iss !== `https://${config.teamDomain}`) return null;
-    if (!aud.includes(config.aud)) return null;
-    if (typeof payload.exp !== "number" || payload.exp <= now) return null;
-    if (typeof payload.nbf === "number" && payload.nbf > now + 60) return null;
-    const email = typeof payload.email === "string" ? payload.email.toLowerCase() : "";
-    return config.emails.includes(email) ? email : null;
+    valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64urlBytes(s), new TextEncoder().encode(`${h}.${p}`));
   } catch {
-    return null;
+    return reject("certs_error");
   }
+  if (!valid) return reject("bad_signature");
+
+  const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+  if (payload.iss !== `https://${config.teamDomain}`) return reject("wrong_issuer");
+  if (!aud.includes(config.aud)) return reject("wrong_audience");
+  if (typeof payload.exp !== "number" || payload.exp <= now) return reject("expired");
+  if (typeof payload.nbf === "number" && payload.nbf > now + 60) return reject("not_yet_valid");
+  const email = typeof payload.email === "string" ? payload.email.toLowerCase() : "";
+  return config.emails.includes(email) ? { ok: true, email } : reject("email_not_allowed");
 }

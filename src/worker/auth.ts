@@ -26,11 +26,15 @@ async function callerEmail(
 ): Promise<string | { error: string; status: 401 | 403 }> {
   if (env.ENVIRONMENT === "dev" && env.DEV_USER_EMAIL) return env.DEV_USER_EMAIL.trim().toLowerCase();
   if (!token) return { error: "unauthenticated", status: 401 };
-  const email = await verifyAccessJwt(
+  const emails = parseEmails(env.ALLOWED_EMAILS);
+  const result = await verifyAccessJwt(
     token,
-    { teamDomain: env.ACCESS_TEAM_DOMAIN ?? "", aud: env.ACCESS_AUD ?? "", emails: parseEmails(env.ALLOWED_EMAILS) },
+    { teamDomain: (env.ACCESS_TEAM_DOMAIN ?? "").trim(), aud: (env.ACCESS_AUD ?? "").trim(), emails },
     undefined,
     authDeps.jwksFetcher,
   );
-  return email ?? { error: "forbidden", status: 403 };
+  if (result.ok) return result.email;
+  // Logged for `wrangler tail` / Workers Logs. No email or token content.
+  console.warn(JSON.stringify({ event: "access_rejected", reason: result.reason, allowlist_size: emails.length }));
+  return { error: "forbidden", status: 403 };
 }
