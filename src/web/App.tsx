@@ -7,6 +7,7 @@ import { AdminBillKinds } from "./pages/admin/AdminBillKinds.tsx";
 import { AdminFlat } from "./pages/admin/AdminFlat.tsx";
 import { AdminFlats } from "./pages/admin/AdminFlats.tsx";
 import { AdminLayout } from "./pages/admin/AdminLayout.tsx";
+import { FlatPage } from "./pages/flat/FlatPage.tsx";
 import { Flats } from "./pages/Flats.tsx";
 import { Overview } from "./pages/Overview.tsx";
 
@@ -55,6 +56,7 @@ export function App() {
           <Routes>
             <Route path="/" element={<Overview user={me.data} />} />
             <Route path="/flats" element={<Flats />} />
+            <Route path="/flats/:id" element={<FlatPage />} />
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<Navigate to="flats" replace />} />
               <Route path="flats" element={<AdminFlats />} />

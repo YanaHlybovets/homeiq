@@ -1,6 +1,9 @@
 import { Hono } from "hono";
 import { serviceCreateSchema, serviceUpdateSchema, unitProblem } from "../../shared/schemas.ts";
 import type { AppEnv } from "../auth.ts";
+import { previousValue, tariffOn, ZONES_BY_METHOD } from "../../shared/calc.ts";
+import type { PreviousValues } from "../../shared/types.ts";
+import { getEntry, getServiceRow, loadContext } from "../entries.ts";
 import { body, HttpError, idParam, setClause } from "../http.ts";
 import { getBillKind, getFlat, getService } from "../repo.ts";
 
@@ -10,6 +13,38 @@ export const services = new Hono<AppEnv>()
   .get("/:id", async (c) => c.json(await getService(c.env.DB, idParam(c))))
   .get("/:id/meters", async (c) => c.json((await getService(c.env.DB, idParam(c))).meters))
   .get("/:id/tariffs", async (c) => c.json((await getService(c.env.DB, idParam(c))).tariffs))
+  // For the entry form: previous value of every meter and zone before `date`, and the prices on `date`.
+  .get("/:id/previous", async (c) => {
+    const db = c.env.DB;
+    const service = await getServiceRow(db, idParam(c));
+    const date = c.req.query("date") ?? "";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new HttpError(400, "validation_error", { issues: [{ path: "date", code: "invalid_date" }] });
+    const entryIdRaw = c.req.query("entry_id");
+    const entry = entryIdRaw && /^\d+$/.test(entryIdRaw) ? await getEntry(db, Number(entryIdRaw)) : null;
+    if (entry && entry.flat_service_id !== service.id) throw new HttpError(400, "validation_error", { issues: [{ path: "entry_id", code: "invalid" }] });
+
+    const zones = ZONES_BY_METHOD[service.calc_method];
+    const meterIds = entry?.readings.length ? [...new Set(entry.readings.map((r) => r.meter_id))] : "active";
+    const ctx = await loadContext(db, service, meterIds);
+    const history = ctx.saved.filter((r) => r.entryId !== entry?.id);
+    const at = { checkedOn: date, entryId: entry?.id };
+    const result: PreviousValues = {
+      flat_service_id: service.id,
+      calc_method: service.calc_method,
+      unit: service.unit,
+      date,
+      meters: ctx.meters.map((m) => ({
+        id: m.id,
+        label: m.label,
+        zones: zones.map((zone) => {
+          const prev = previousValue(m, zone, at, history);
+          return { zone, prev_milli: prev?.valueMilli ?? null, prev_date: prev?.source.kind === "reading" ? prev.source.checkedOn : null };
+        }),
+      })),
+      prices: Object.fromEntries(zones.map((z) => [z, tariffOn(ctx.tariffs, z, date)?.priceE4 ?? null])),
+    };
+    return c.json(result);
+  })
   .post("/", async (c) => {
     const input = await body(c, serviceCreateSchema);
     const db = c.env.DB;

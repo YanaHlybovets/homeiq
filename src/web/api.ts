@@ -10,8 +10,11 @@ import type {
   ServiceCreate,
   ServiceUpdate,
   TariffCreate,
+  EntryCreate,
+  EntryUpdate,
+  EntryPaid,
 } from "../shared/schemas.ts";
-import type { ApiError, BillKind, Flat, FlatService, Meter, Tariff, User } from "../shared/types.ts";
+import type { ApiError, BillKind, Entry, EntrySaved, Flat, FlatService, Meter, PreviousValues, Recalculated, Tariff, User } from "../shared/types.ts";
 
 export class ApiRequestError extends Error {
   readonly status: number;
@@ -74,4 +77,12 @@ export const api = {
 
   createTariff: (b: TariffCreate) => post<Tariff>("/tariffs", b),
   deleteTariff: (id: number) => request<void>("DELETE", `/tariffs/${id}`),
+
+  entries: (flatId: number, year?: number) => get<Entry[]>(`/entries?flat_id=${flatId}${year ? `&year=${year}` : ""}`),
+  previous: (serviceId: number, date: string, entryId?: number) =>
+    get<PreviousValues>(`/services/${serviceId}/previous?date=${date}${entryId ? `&entry_id=${entryId}` : ""}`),
+  createEntry: (b: EntryCreate) => post<EntrySaved>("/entries", b),
+  updateEntry: (id: number, b: EntryUpdate) => patch<EntrySaved>(`/entries/${id}`, b),
+  setPaid: (id: number, b: EntryPaid) => patch<Entry>(`/entries/${id}/paid`, b),
+  deleteEntry: (id: number) => request<{ recalculated: Recalculated[] }>("DELETE", `/entries/${id}`),
 };

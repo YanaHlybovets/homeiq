@@ -1,7 +1,7 @@
 // Display helpers that follow the current language.
 import { useTranslation } from "react-i18next";
 import { formatMilli, formatPriceE4, formatUah } from "../shared/money.ts";
-import type { BillKind, FlatService, Locale, Unit } from "../shared/types.ts";
+import type { BillKind, Entry, FlatService, Locale, Unit, Zone } from "../shared/types.ts";
 
 export function useLocale(): Locale {
   const { i18n } = useTranslation();
@@ -22,6 +22,8 @@ export const kindName = (k: Pick<BillKind, "name_uk" | "name_en">, locale: Local
 export const serviceName = (s: FlatService, locale: Locale) =>
   s.custom_name ?? (locale === "uk" ? s.bill_kind_name_uk : s.bill_kind_name_en);
 
+export const serviceNameOfEntry = (e: Entry, locale: Locale) => e.custom_name ?? (locale === "uk" ? e.service_name_uk : e.service_name_en);
+
 export function useFormat() {
   const locale = useLocale();
   const { t } = useTranslation();
@@ -34,7 +36,27 @@ export function useFormat() {
       `${formatPriceE4(e4, locale)} ${t("units.uahPer")} ${unit ? t(`units.${unit}`) : ""}`.trim().replace(/ /g, "\u00a0"),
     date: (iso: string) => formatDate(iso, locale),
     unit: (u: Unit | null) => (u ? t(`units.${u}`) : ""),
+    /** "5,500 м³" or "День 150,000 · Ніч 60,000 кВт·год" (all meters added up); "—" for amounts typed in. */
+    consumption: (e: Entry) => {
+      if (e.readings.length === 0) return "—";
+      const byZone = new Map<Zone, number>();
+      for (const r of e.readings) byZone.set(r.zone, (byZone.get(r.zone) ?? 0) + r.consumption_milli);
+      const unit = e.unit ? t(`units.${e.unit}`) : "";
+      if (byZone.size === 1 && byZone.has("single")) return `${formatMilli(byZone.get("single")!, locale)}\u00a0${unit}`;
+      return `${[...byZone].map(([z, v]) => `${t(`zones.${z}`)} ${formatMilli(v, locale)}`).join(" · ")}\u00a0${unit}`;
+    },
   };
 }
 
-export const today = () => new Date().toISOString().slice(0, 10);
+/** Today's date on this device, YYYY-MM-DD (not UTC: after midnight in Kyiv it's already tomorrow). */
+export function today(now = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/** "2026-12" → "грудень 2026" / "December 2026". */
+export function formatMonth(period: string, locale: Locale): string {
+  const [y, m] = period.split("-").map(Number);
+  const name = new Intl.DateTimeFormat(locale === "uk" ? "uk-UA" : "en-GB", { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(y!, m! - 1, 1)));
+  return `${name} ${y}`;
+}

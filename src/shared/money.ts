@@ -71,3 +71,17 @@ export function formatMilli(milli: number, locale: Locale): string {
 export function formatPriceE4(priceE4: number, locale: Locale): string {
   return formatNumber(priceE4, 4, locale, 2);
 }
+
+/**
+ * A stored integer as text for an input field: "1234,567" (uk) / "1234.567" (en).
+ * No thousands separators, so parseDecimal reads it back exactly.
+ */
+export function toInput(value: number, scale: number, locale: Locale): string {
+  const { negative, whole, frac } = toFixedParts(value, scale, scale);
+  return `${negative ? "-" : ""}${whole}${locale === "uk" ? "," : "."}${frac}`;
+}
+
+/** Today's date (YYYY-MM-DD) in Kyiv, where the bills are. */
+export function todayInKyiv(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Kyiv", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}

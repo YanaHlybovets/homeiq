@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ZONES_BY_METHOD, type Zone } from "../../../shared/calc.ts";
-import { formatMilli, parseMilli } from "../../../shared/money.ts";
+import { parseMilli, toInput } from "../../../shared/money.ts";
 import type { FlatService, Meter } from "../../../shared/types.ts";
 import { api } from "../../api.ts";
 import { DateInput, DecimalInput, FormStatus, TextInput, useFieldError } from "../../components/Form.tsx";
@@ -102,7 +102,7 @@ function MeterForm({ service, mode, onDone }: { service: FlatService; mode: Mode
   const [serial, setSerial] = useState(existing?.serial_number ?? "");
   const [installedOn, setInstalledOn] = useState(existing?.installed_on ?? today());
   const [initials, setInitials] = useState<Record<Zone, string>>(() => {
-    const show = (v: number | null | undefined) => (v === null || v === undefined ? "" : formatMilli(v, fmt.locale).replace(/\s/g, ""));
+    const show = (v: number | null | undefined) => (v === null || v === undefined ? "" : toInput(v, 3, fmt.locale));
     return { single: show(existing?.initial_single_milli), day: show(existing?.initial_day_milli), night: show(existing?.initial_night_milli) };
   });
   const [numberErrors, setNumberErrors] = useState<Partial<Record<Zone, boolean>>>({});
