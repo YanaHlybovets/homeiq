@@ -7,6 +7,7 @@ import { flats } from "./routes/flats.ts";
 import { me } from "./routes/me.ts";
 import { meters } from "./routes/meters.ts";
 import { services } from "./routes/services.ts";
+import { stats } from "./routes/stats.ts";
 import { tariffs } from "./routes/tariffs.ts";
 
 // Only /api/* reaches this Worker (see run_worker_first in wrangler.jsonc);
@@ -20,6 +21,7 @@ api.route("/services", services);
 api.route("/meters", meters);
 api.route("/tariffs", tariffs);
 api.route("/entries", entries);
+api.route("/stats", stats);
 
 const app = new Hono<AppEnv>();
 app.route("/api", api);

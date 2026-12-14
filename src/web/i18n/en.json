@@ -52,7 +52,17 @@
     "yourFlats": "Your flats",
     "comingSoon": "Totals and statistics for all flats will appear here in the next update. For now, open a flat to enter readings.",
     "setupFlat": "Set up",
-    "open": "Open"
+    "open": "Open",
+    "period": "Period",
+    "month": "Month",
+    "monthTotal": "Total for {{month}}",
+    "unpaidTotal": "Unpaid",
+    "unpaidCount_one": "✗ {{count}} bill",
+    "unpaidCount_other": "✗ {{count}} bills",
+    "allPaid": "✓ Everything is paid",
+    "yearTotal": "Total for {{year}}",
+    "unpaidTitle": "Unpaid bills",
+    "noEntries": "No entries this month"
   },
   "flats": {
     "title": "Flats",
@@ -100,7 +110,8 @@
   "units": {
     "m3": "m³",
     "kwh": "kWh",
-    "uahPer": "UAH per"
+    "uahPer": "UAH per",
+    "uah": "UAH"
   },
   "zones": {
     "single": "Rate",
@@ -251,5 +262,21 @@
     "recalculatedLine": "{{date}}: was {{old}}, now {{new}}",
     "deleteConfirm": "Delete this entry?",
     "close": "Close"
+  },
+  "charts": {
+    "title": "Statistics",
+    "showTable": "Show as a table",
+    "showChart": "Show as a chart",
+    "month": "Month",
+    "total": "Total",
+    "share": "Share",
+    "noData": "No data for this year.",
+    "last12Title": "Totals for the last 12 months, by flat",
+    "yoyTitle": "This year and last year: totals by month",
+    "byKindTitle": "By bill kind, {{year}}",
+    "flatTitle": "Flat statistics",
+    "flatMonthlyTitle": "Totals by month: this year and last year",
+    "consumptionTitle": "{{name}}: consumption by month, {{unit}}",
+    "byServiceTitle": "Yearly totals by bill, {{year}}"
   }
 }

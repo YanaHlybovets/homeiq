@@ -3,9 +3,8 @@
 // the web app converts what people type with money.ts before sending.
 import { z } from "zod";
 
-export const CALC_METHODS = ["meter_single", "meter_day_night", "manual_amount"] as const;
-export const UNITS = ["m3", "kwh"] as const;
-export const ZONES = ["single", "day", "night"] as const;
+import { CALC_METHODS, UNITS, ZONES } from "./constants.ts";
+export { CALC_METHODS, UNITS, ZONES };
 
 const isRealDate = (s: string) => {
   const d = new Date(`${s}T00:00:00Z`);

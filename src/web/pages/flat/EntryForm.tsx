@@ -75,6 +75,7 @@ function EntryForm({ service, entry, onSaved, close }: { service: FlatService; e
     void qc.invalidateQueries({ queryKey: ["entries", service.flat_id] });
     void qc.invalidateQueries({ queryKey: ["flat-services", service.flat_id] });
     void qc.invalidateQueries({ queryKey: ["previous", service.id] });
+    void qc.invalidateQueries({ queryKey: ["stats"] });
     onSaved({ message, recalculated });
     close();
   };

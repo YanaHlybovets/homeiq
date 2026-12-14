@@ -14,7 +14,7 @@ import type {
   EntryUpdate,
   EntryPaid,
 } from "../shared/schemas.ts";
-import type { ApiError, BillKind, Entry, EntrySaved, Flat, FlatService, Meter, PreviousValues, Recalculated, Tariff, User } from "../shared/types.ts";
+import type { ApiError, BillKind, Entry, EntrySaved, Flat, FlatService, FlatStats, Meter, OverviewStats, PreviousValues, Recalculated, Tariff, User } from "../shared/types.ts";
 
 export class ApiRequestError extends Error {
   readonly status: number;
@@ -84,5 +84,7 @@ export const api = {
   createEntry: (b: EntryCreate) => post<EntrySaved>("/entries", b),
   updateEntry: (id: number, b: EntryUpdate) => patch<EntrySaved>(`/entries/${id}`, b),
   setPaid: (id: number, b: EntryPaid) => patch<Entry>(`/entries/${id}/paid`, b),
+  overviewStats: (year: number, month: number) => get<OverviewStats>(`/stats/overview?year=${year}&month=${month}`),
+  flatStats: (flatId: number, year: number) => get<FlatStats>(`/stats/flat/${flatId}?year=${year}`),
   deleteEntry: (id: number) => request<{ recalculated: Recalculated[] }>("DELETE", `/entries/${id}`),
 };

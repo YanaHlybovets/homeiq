@@ -7,6 +7,7 @@ import { api } from "../../api.ts";
 import { Select } from "../../components/Form.tsx";
 import { Loaded } from "../../components/Query.tsx";
 import { formatMonth, serviceName, serviceNameOfEntry, today, useFormat, useLocale } from "../../format.ts";
+import { FlatCharts } from "../../charts/lazy.tsx";
 import { EntryDialog, type SavedResult } from "./EntryForm.tsx";
 import { PaidButton, PaidStatus } from "./PaidButton.tsx";
 
@@ -50,6 +51,7 @@ export function FlatPage() {
               <>
                 <MonthSection period={period} services={list} entries={entries.filter((e) => e.period === period)} onOpen={open} flatId={id} />
                 <History flatId={id} currentYear={year} services={list} onOpen={open} />
+                <FlatStatistics flatId={id} currentYear={year} />
               </>
             )}
           </Loaded>
@@ -225,6 +227,48 @@ function History({ flatId, currentYear, services, onOpen }: { flatId: number; cu
             </ul>
           );
         }}
+      </Loaded>
+    </section>
+  );
+}
+
+function FlatStatistics({ flatId, currentYear }: { flatId: number; currentYear: number }) {
+  const { t } = useTranslation();
+  const locale = useLocale();
+  const fmt = useFormat();
+  const [year, setYear] = useState(currentYear);
+  const stats = useQuery({ queryKey: ["stats", "flat", flatId, year], queryFn: () => api.flatStats(flatId, year) });
+  const now = today();
+  const name = (s: { name_uk: string; name_en: string; custom_name: string | null }) => s.custom_name ?? (locale === "uk" ? s.name_uk : s.name_en);
+  return (
+    <section aria-labelledby="flat-stats-title">
+      <h2 id="flat-stats-title">{t("charts.flatTitle")}</h2>
+      <div className="filters">
+        <Select label={t("flat.year")} value={String(year)} onChange={(e) => setYear(Number(e.target.value))} options={Array.from({ length: 10 }, (_, i) => currentYear - i).map((y) => ({ value: String(y), label: String(y) }))} />
+      </div>
+      <Loaded query={stats}>
+        {(s) => (
+          <div className="charts">
+            <figure className="card chart">
+              <figcaption className="chart-title">{t("charts.byServiceTitle", { year })}</figcaption>
+              <ul className="year-list">
+                {[...s.by_service.map((b) => ({ key: String(b.flat_service_id), label: name(b), now: b.this_year_kop, before: b.last_year_kop, total: false })),
+                  { key: "total", label: t("charts.total"), now: s.by_service.reduce((a, b) => a + b.this_year_kop, 0), before: s.by_service.reduce((a, b) => a + b.last_year_kop, 0), total: true }].map((r) => (
+                  <li key={r.key} className={r.total ? "year-row year-row--total" : "year-row"}>
+                    <span className="row-title">{r.label}</span>
+                    <span>
+                      {year}: <strong>{fmt.uah(r.now)}</strong>
+                    </span>
+                    <span className="row-sub">
+                      {year - 1}: {fmt.uah(r.before)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </figure>
+            <FlatCharts stats={s} currentMonth={year === Number(now.slice(0, 4)) ? Number(now.slice(5, 7)) : null} names={name} />
+          </div>
+        )}
       </Loaded>
     </section>
   );

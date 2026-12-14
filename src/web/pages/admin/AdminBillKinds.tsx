@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CALC_METHODS, UNITS } from "../../../shared/schemas.ts";
+import { CALC_METHODS, UNITS } from "../../../shared/constants.ts";
 import type { BillKind, CalcMethod, Unit } from "../../../shared/types.ts";
 import { api } from "../../api.ts";
 import { Checkbox, FormStatus, Select, TextInput, useFieldError } from "../../components/Form.tsx";

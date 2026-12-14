@@ -1,6 +1,6 @@
 // Display helpers that follow the current language.
 import { useTranslation } from "react-i18next";
-import { formatMilli, formatPriceE4, formatUah } from "../shared/money.ts";
+import { formatAmount, formatMilli, formatPriceE4, formatUah } from "../shared/money.ts";
 import type { BillKind, Entry, FlatService, Locale, Unit, Zone } from "../shared/types.ts";
 
 export function useLocale(): Locale {
@@ -30,10 +30,15 @@ export function useFormat() {
   return {
     locale,
     uah: (kop: number) => formatUah(kop, locale),
+    /** Amount without the currency, for table cells under a "…, грн" heading. */
+    amount: (kop: number) => formatAmount(kop, locale),
     milli: (v: number) => formatMilli(v, locale),
-    /** "30,17 грн за м³", kept on one line. */
-    price: (e4: number, unit: Unit | null) =>
-      `${formatPriceE4(e4, locale)} ${t("units.uahPer")} ${unit ? t(`units.${unit}`) : ""}`.trim().replace(/ /g, "\u00a0"),
+    /** "30,17 грн за м³": the number never splits from its currency; the rest may wrap on narrow screens. */
+    price: (e4: number, unit: Unit | null) => {
+      const [currency, ...per] = t("units.uahPer").split(" ");
+      const amount = locale === "uk" ? `${formatPriceE4(e4, locale)}\u00a0${currency}` : `${currency}\u00a0${formatPriceE4(e4, locale)}`;
+      return [amount, ...per, unit ? t(`units.${unit}`) : ""].join(" ").trim();
+    },
     date: (iso: string) => formatDate(iso, locale),
     unit: (u: Unit | null) => (u ? t(`units.${u}`) : ""),
     /** "5,500 м³" or "День 150,000 · Ніч 60,000 кВт·год" (all meters added up); "—" for amounts typed in. */

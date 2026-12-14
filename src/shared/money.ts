@@ -56,6 +56,11 @@ function formatNumber(value: number, scale: number, locale: Locale, minDecimals:
   return negative ? `−${body}` : body;
 }
 
+/** 123456 kop → "1 234,56" (uk) / "1,234.56" (en): the number only, for tables whose heading names the currency. */
+export function formatAmount(kop: number, locale: Locale): string {
+  return formatNumber(kop, 2, locale, 2);
+}
+
 /** 123456 kop → "1 234,56 грн" (uk) / "UAH 1,234.56" (en). Non-breaking spaces keep it on one line. */
 export function formatUah(kop: number, locale: Locale): string {
   const n = formatNumber(kop, 2, locale, 2);
