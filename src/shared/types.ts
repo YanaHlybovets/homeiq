@@ -89,3 +89,62 @@ export interface ApiValidationError extends ApiError {
   error: "validation_error";
   issues: { path: string; code: string }[];
 }
+
+export interface Reading {
+  id: number;
+  meter_id: number;
+  meter_label: string;
+  zone: Zone;
+  value_milli: number;
+  prev_value_milli: number;
+  price_e4: number;
+  consumption_milli: number;
+  line_amount_kop: number;
+  source: "manual" | "photo_ai";
+}
+
+export interface Entry {
+  id: number;
+  flat_service_id: number;
+  flat_id: number;
+  service_name_uk: string;
+  service_name_en: string;
+  custom_name: string | null;
+  calc_method: CalcMethod;
+  unit: Unit | null;
+  checked_on: string;
+  period: string;
+  amount_kop: number;
+  is_paid: boolean;
+  paid_on: string | null;
+  comment: string | null;
+  readings: Reading[];
+}
+
+/** Another entry whose amount changed because an earlier one was edited, added or deleted. */
+export interface Recalculated {
+  entry_id: number;
+  checked_on: string;
+  old_amount_kop: number;
+  new_amount_kop: number;
+}
+
+export interface EntrySaved {
+  entry: Entry;
+  recalculated: Recalculated[];
+}
+
+/** What the entry form needs: previous value per meter and zone, and the tariff on the date. */
+export interface PreviousValues {
+  flat_service_id: number;
+  calc_method: CalcMethod;
+  unit: Unit | null;
+  date: string;
+  meters: {
+    id: number;
+    label: string;
+    zones: { zone: Zone; prev_milli: number | null; prev_date: string | null }[];
+  }[];
+  /** Price per zone in effect on the date; null = no tariff yet. */
+  prices: Partial<Record<Zone, number | null>>;
+}

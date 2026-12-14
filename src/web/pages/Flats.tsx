@@ -14,10 +14,14 @@ export function FlatList({ flats }: { flats: Flat[] }) {
         <li key={f.id} className="card">
           <h3>{f.name}</h3>
           {f.address && <p>{f.address}</p>}
-          {/* The flat page with entries arrives in Phase 3; until then, open its setup. */}
-          <Link className="btn" to={`/admin/flats/${f.id}`}>
-            {t("overview.setupFlat")}
-          </Link>
+          <div className="actions">
+            <Link className="btn btn--primary" to={`/flats/${f.id}`}>
+              {t("overview.open")}
+            </Link>
+            <Link className="btn" to={`/admin/flats/${f.id}`}>
+              {t("overview.setupFlat")}
+            </Link>
+          </div>
         </li>
       ))}
     </ul>

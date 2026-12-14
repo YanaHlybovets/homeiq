@@ -1,6 +1,15 @@
 {
-  "app": { "name": "HomeIQ", "tagline": "Utility bills for your flats", "skipToContent": "Skip to content" },
-  "nav": { "label": "Main menu", "overview": "Overview", "flats": "Flats", "admin": "Settings" },
+  "app": {
+    "name": "HomeIQ",
+    "tagline": "Utility bills for your flats",
+    "skipToContent": "Skip to content"
+  },
+  "nav": {
+    "label": "Main menu",
+    "overview": "Overview",
+    "flats": "Flats",
+    "admin": "Settings"
+  },
   "hello": {
     "greeting": "Welcome, {{name}}!",
     "signedInAs": "You are signed in as {{email}}"
@@ -41,8 +50,9 @@
   "overview": {
     "title": "Overview",
     "yourFlats": "Your flats",
-    "comingSoon": "Monthly totals and statistics will appear here once you start entering readings.",
-    "setupFlat": "Set up"
+    "comingSoon": "Totals and statistics for all flats will appear here in the next update. For now, open a flat to enter readings.",
+    "setupFlat": "Set up",
+    "open": "Open"
   },
   "flats": {
     "title": "Flats",
@@ -87,8 +97,16 @@
     "meter_day_night": "Meter, day and night",
     "manual_amount": "Amount from the bill (typed in)"
   },
-  "units": { "m3": "m³", "kwh": "kWh", "uahPer": "UAH per" },
-  "zones": { "single": "Rate", "day": "Day", "night": "Night" },
+  "units": {
+    "m3": "m³",
+    "kwh": "kWh",
+    "uahPer": "UAH per"
+  },
+  "zones": {
+    "single": "Rate",
+    "day": "Day",
+    "night": "Night"
+  },
   "meters": {
     "title": "Meters",
     "none": "No meters yet. Readings need a meter.",
@@ -148,7 +166,10 @@
     "meter_not_active": "This meter has already been replaced.",
     "tariff_exists": "There is already a tariff from this date. Choose another date.",
     "tariff_in_use": "This tariff is already used in entries, so it can’t be deleted.",
-    "server_error": "Server error. Please try again a little later."
+    "server_error": "Server error. Please try again a little later.",
+    "calculation_error": "Couldn’t calculate the amount. Check the readings.",
+    "next_entry_negative": "Not possible: the next entry on {{checked_on}} would then have a lower reading than this one. Check the value, or edit that entry first.",
+    "entry_method_changed": "This bill’s calculation method has changed, so the readings of this old entry can’t be edited. You can still change the comment and payment."
   },
   "issues": {
     "invalid": "Please check this field.",
@@ -166,5 +187,69 @@
     "before_old_meter": "The new meter can’t be installed before the old one.",
     "service_not_metered": "This bill is entered as an amount; it has no meter.",
     "not_found": "Not found."
+  },
+  "flat": {
+    "thisMonth": "This month: {{month}}",
+    "monthTotal": "Total for the month",
+    "paidCount_one": "✓ {{count}} paid",
+    "paidCount_other": "✓ {{count}} paid",
+    "unpaidCount_one": "✗ {{count}} unpaid",
+    "unpaidCount_other": "✗ {{count}} unpaid",
+    "noEntryYet": "No entry this month yet",
+    "add": "Add",
+    "addFor": "Add: {{name}}",
+    "noServices": "No bills are set up for this flat yet.",
+    "setup": "Set up the flat",
+    "history": "History",
+    "year": "Year",
+    "bill": "Bill",
+    "allBills": "All bills",
+    "noHistory": "No entries for this period.",
+    "comment": "Comment",
+    "hasComment": "has a comment",
+    "consumption": "Consumption",
+    "amount": "Amount",
+    "date": "Check date",
+    "status": "Payment"
+  },
+  "paid": {
+    "paid": "✓ Paid",
+    "unpaid": "✗ Unpaid",
+    "paidOn": "✓ Paid {{date}}",
+    "markPaid": "Mark as paid",
+    "markUnpaid": "Mark as unpaid",
+    "markPaidFor": "Mark as paid: {{name}}, {{date}}",
+    "markUnpaidFor": "Mark as unpaid: {{name}}, {{date}}"
+  },
+  "entry": {
+    "newTitle": "New entry: {{name}}",
+    "editTitle": "Edit entry: {{name}}",
+    "checkedOn": "Check date",
+    "previous": "Previous reading: {{value}} {{unit}} on {{date}}",
+    "previousInitial": "Previous reading: {{value}} {{unit}} (starting value)",
+    "noPrevious": "No previous reading. Set the meter's starting reading in Settings.",
+    "reading": "Reading, {{unit}}",
+    "readingZone": "{{zone}}, {{unit}}",
+    "amount": "Amount to pay, UAH",
+    "amountHint": "As on the bill, e.g. 1234.56",
+    "paid": "Paid",
+    "paidOn": "Payment date",
+    "comment": "Comment",
+    "calculation": "Calculation",
+    "line": "{{consumption}} {{unit}} × UAH {{price}} = {{amount}}",
+    "total": "Total: {{amount}}",
+    "fillReadings": "Enter the readings to see the amount.",
+    "noTariff": "No tariff for this date. Add a tariff in Settings first.",
+    "noTariffZone": "{{zone}}: no tariff for this date. Add a tariff in Settings first.",
+    "negative": "Lower than the previous reading ({{prev}}). Was the meter replaced?",
+    "openSettings": "Open Settings",
+    "replaceMeter": "Replace the meter in Settings",
+    "noMeters": "This bill has no meters. Add a meter in Settings.",
+    "saved": "Entry saved.",
+    "deleted": "Entry deleted.",
+    "recalculated": "Also recalculated:",
+    "recalculatedLine": "{{date}}: was {{old}}, now {{new}}",
+    "deleteConfirm": "Delete this entry?",
+    "close": "Close"
   }
 }

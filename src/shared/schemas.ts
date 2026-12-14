@@ -131,6 +131,35 @@ export const tariffCreateSchema = z
   .object({ flat_service_id: z.number().int().positive(), zone: zoneSchema, price_e4: priceE4, effective_from: dateSchema })
   .strict();
 
+// ---------------------------------------------------------------- entries
+
+const id = z.number().int().positive();
+const readingInputSchema = z
+  .object({ meter_id: id, zone: zoneSchema, value_milli: milli, source: z.enum(["manual", "photo_ai"]).optional() })
+  .strict();
+const entryFields = {
+  checked_on: dateSchema,
+  /** Metered services: one per meter x zone. */
+  readings: z.array(readingInputSchema).max(50),
+  /** Manual services: the amount from the bill, in kopecks (negative = a credit). */
+  amount_kop: z.number().int().min(-100_000_000_00).max(100_000_000_00),
+  is_paid: z.boolean(),
+  /** Set to today when marked paid without a date; cleared when unpaid. */
+  paid_on: dateSchema.nullish(),
+  comment: optionalText(2000),
+};
+
+export const entryCreateSchema = z
+  .object({ flat_service_id: id, ...entryFields })
+  .partial({ readings: true, amount_kop: true, is_paid: true, paid_on: true, comment: true })
+  .strict();
+export const entryUpdateSchema = z.object(entryFields).partial().strict();
+/** The calculation for a form, without saving. `entry_id` when editing a saved entry. */
+export const entryPreviewSchema = z
+  .object({ flat_service_id: id, entry_id: id.optional(), checked_on: dateSchema, readings: entryFields.readings })
+  .strict();
+export const entryPaidSchema = z.object({ is_paid: z.boolean(), paid_on: dateSchema.nullish() }).strict();
+
 // ---------------------------------------------------------------- me
 
 export const meUpdateSchema = z
@@ -149,3 +178,7 @@ export type MeterUpdate = z.input<typeof meterUpdateSchema>;
 export type MeterReplace = z.input<typeof meterReplaceSchema>;
 export type TariffCreate = z.input<typeof tariffCreateSchema>;
 export type MeUpdate = z.input<typeof meUpdateSchema>;
+export type EntryCreate = z.input<typeof entryCreateSchema>;
+export type EntryUpdate = z.input<typeof entryUpdateSchema>;
+export type EntryPreview = z.input<typeof entryPreviewSchema>;
+export type EntryPaid = z.input<typeof entryPaidSchema>;

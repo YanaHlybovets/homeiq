@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMilli, formatPriceE4, formatUah, parseAmountKop, parseDecimal, parseMilli, parsePriceE4 } from "../src/shared/money.ts";
+import { formatMilli, formatPriceE4, formatUah, parseAmountKop, parseDecimal, parseMilli, parsePriceE4, todayInKyiv, toInput } from "../src/shared/money.ts";
 
 const NBSP = " ";
 
@@ -87,5 +87,27 @@ describe("formatting", () => {
     for (const kop of [0, 1, 99, 100, 16500, 123456, 987654321]) {
       expect(parseAmountKop(formatUah(kop, "uk").replace(`${NBSP}грн`, ""))).toBe(kop);
     }
+  });
+});
+
+describe("values for input fields", () => {
+  it("has no thousands separators, so it parses back exactly in both languages", () => {
+    expect(toInput(1234567, 3, "uk")).toBe("1234,567");
+    expect(toInput(1234567, 3, "en")).toBe("1234.567");
+    expect(toInput(123456, 2, "en")).toBe("1234.56");
+    expect(toInput(-1250, 2, "uk")).toBe("-12,50");
+    expect(toInput(5, 3, "uk")).toBe("0,005");
+    for (const v of [0, 1, 999, 1000, 1234567, 987654321]) {
+      expect(parseMilli(toInput(v, 3, "en"))).toBe(v);
+      expect(parseMilli(toInput(v, 3, "uk"))).toBe(v);
+      expect(parseAmountKop(toInput(-v, 2, "en"))).toBe(-v || 0);
+    }
+  });
+});
+
+describe("todayInKyiv", () => {
+  it("uses Kyiv's calendar date, not UTC", () => {
+    expect(todayInKyiv(new Date("2026-12-31T22:30:00Z"))).toBe("2027-01-01"); // 00:30 in Kyiv
+    expect(todayInKyiv(new Date("2026-07-01T20:59:00Z"))).toBe("2026-07-01"); // 23:59 summer time
   });
 });
