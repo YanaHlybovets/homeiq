@@ -1,25 +1,26 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ZONES_BY_METHOD, type Zone } from "../../../shared/calc.ts";
 import { parseMilli, toInput } from "../../../shared/money.ts";
 import type { FlatService, Meter } from "../../../shared/types.ts";
 import { api } from "../../api.ts";
 import { DateInput, DecimalInput, FormStatus, TextInput, useFieldError } from "../../components/Form.tsx";
-import { today, useFormat } from "../../format.ts";
+import { serviceName, today, useFormat, useLocale } from "../../format.ts";
 
 const initialKey = (z: Zone) => `initial_${z}_milli` as const;
 const initialLabel = { single: "meters.initial", day: "meters.initialDay", night: "meters.initialNight" } as const;
 
 export function MetersSection({ service }: { service: FlatService }) {
   const { t } = useTranslation();
+  const locale = useLocale();
   const [adding, setAdding] = useState(false);
   const zones = ZONES_BY_METHOD[service.calc_method];
   const active = service.meters.filter((m) => m.is_active);
   const retired = service.meters.filter((m) => !m.is_active);
 
   return (
-    <section className="subsection" aria-label={t("meters.title")}>
+    <section className="subsection" aria-label={`${t("meters.title")}: ${serviceName(service, locale)}`}>
       <h4>{t("meters.title")}</h4>
       {service.meters.length === 0 && <p className="notice notice--warn">{t("meters.none")}</p>}
       <ul className="row-list">
@@ -52,21 +53,23 @@ function MeterRow({ meter, service, zones }: { meter: Meter; service: FlatServic
       </div>
       <dl className="facts">
         {meter.serial_number && (
-          <>
+          <div className="fact">
             <dt>{t("meters.serial")}</dt>
             <dd>{meter.serial_number}</dd>
-          </>
+          </div>
         )}
-        <dt>{t("meters.installedOn")}</dt>
-        <dd>{fmt.date(meter.installed_on)}</dd>
+        <div className="fact">
+          <dt>{t("meters.installedOn")}</dt>
+          <dd>{fmt.date(meter.installed_on)}</dd>
+        </div>
         {zones.map((z) =>
           meter[initialKey(z)] !== null ? (
-            <Fragment key={z}>
+            <div className="fact" key={z}>
               <dt>{t(initialLabel[z])}</dt>
               <dd>
                 {`${fmt.milli(meter[initialKey(z)]!)}\u00a0${fmt.unit(service.unit)}`}
               </dd>
-            </Fragment>
+            </div>
           ) : null,
         )}
       </dl>

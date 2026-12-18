@@ -3,24 +3,24 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, NavLink, Route, Routes } from "react-router";
 import { api, ApiRequestError } from "./api.ts";
+import { Preferences } from "./components/Preferences.tsx";
+import { applyPrefs } from "./prefs.ts";
 import { AdminBillKinds } from "./pages/admin/AdminBillKinds.tsx";
 import { AdminFlat } from "./pages/admin/AdminFlat.tsx";
 import { AdminFlats } from "./pages/admin/AdminFlats.tsx";
 import { AdminLayout } from "./pages/admin/AdminLayout.tsx";
+import { AdminUsers } from "./pages/admin/AdminUsers.tsx";
 import { FlatPage } from "./pages/flat/FlatPage.tsx";
 import { Flats } from "./pages/Flats.tsx";
 import { Overview } from "./pages/Overview.tsx";
 
 export function App() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const me = useQuery({ queryKey: ["me"], queryFn: api.me });
 
   useEffect(() => {
-    if (me.data) {
-      void i18n.changeLanguage(me.data.locale);
-      document.documentElement.style.setProperty("--font-scale", String(me.data.font_scale / 100));
-    }
-  }, [me.data, i18n]);
+    if (me.data) applyPrefs(me.data);
+  }, [me.data]);
 
   return (
     <>
@@ -44,6 +44,7 @@ export function App() {
             </li>
           </ul>
         </nav>
+        {me.data && <Preferences user={me.data} />}
       </header>
       <main id="main" className="page" tabIndex={-1}>
         {me.isPending ? (
@@ -62,6 +63,7 @@ export function App() {
               <Route path="flats" element={<AdminFlats />} />
               <Route path="flats/:id" element={<AdminFlat />} />
               <Route path="bill-kinds" element={<AdminBillKinds />} />
+              <Route path="users" element={<AdminUsers />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

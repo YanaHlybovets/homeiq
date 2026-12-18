@@ -12,7 +12,7 @@ export function FlatList({ flats }: { flats: Flat[] }) {
     <ul className="card-list">
       {flats.map((f) => (
         <li key={f.id} className="card">
-          <h3>{f.name}</h3>
+          <h2>{f.name}</h2>
           {f.address && <p>{f.address}</p>}
           <div className="actions">
             <Link className="btn btn--primary" to={`/flats/${f.id}`}>

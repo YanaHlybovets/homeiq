@@ -6,15 +6,16 @@ import { parsePriceE4 } from "../../../shared/money.ts";
 import type { FlatService, Tariff } from "../../../shared/types.ts";
 import { api } from "../../api.ts";
 import { DateInput, DecimalInput, FormStatus, Select, useFieldError } from "../../components/Form.tsx";
-import { today, useFormat } from "../../format.ts";
+import { serviceName, today, useFormat, useLocale } from "../../format.ts";
 
 export function TariffsSection({ service }: { service: FlatService }) {
   const { t } = useTranslation();
+  const locale = useLocale();
   const [adding, setAdding] = useState(false);
   const zones = ZONES_BY_METHOD[service.calc_method];
 
   return (
-    <section className="subsection" aria-label={t("tariffs.title")}>
+    <section className="subsection" aria-label={`${t("tariffs.title")}: ${serviceName(service, locale)}`}>
       <h4>{t("tariffs.title")}</h4>
       {zones.map((z) => (
         <ZoneTariffs key={z} service={service} zone={z} showZone={zones.length > 1} />
@@ -39,24 +40,17 @@ function ZoneTariffs({ service, zone, showZone }: { service: FlatService; zone: 
   const currentId = list.find((x) => x.effective_from <= now)?.id;
 
   if (list.length === 0) return <p className="notice notice--warn">{showZone ? `${t(`zones.${zone}`)}: ` : ""}{t("tariffs.none")}</p>;
+  // A wrapping list rather than a table: a table can't shrink below its longest
+  // words, which at the largest text size on a phone is wider than the screen.
   return (
-    <table className="table">
-      {showZone && <caption>{t(`zones.${zone}`)}</caption>}
-      <thead>
-        <tr>
-          <th scope="col">{t("tariffs.effectiveFrom")}</th>
-          <th scope="col">{t("tariffs.price", { unit: fmt.unit(service.unit) })}</th>
-          <th scope="col">
-            <span className="visually-hidden">{t("common.delete")}</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
+    <div className="tariff-zone">
+      {showZone && <p className="row-title">{t(`zones.${zone}`)}</p>}
+      <ul className="tariff-list" aria-label={showZone ? t(`zones.${zone}`) : t("tariffs.title")}>
         {list.map((x) => (
           <TariffRow key={x.id} tariff={x} service={service} current={x.id === currentId} />
         ))}
-      </tbody>
-    </table>
+      </ul>
+    </div>
   );
 }
 
@@ -73,13 +67,13 @@ function TariffRow({ tariff, service, current }: { tariff: Tariff; service: Flat
   const date = fmt.date(tariff.effective_from);
 
   return (
-    <tr>
-      <td>
-        {date}
+    <li className="tariff-row">
+      <span className="tariff-when">
+        {t("tariffs.effectiveFrom")} {date}
         {current && <strong> · {t("tariffs.current")}</strong>}
-      </td>
-      <td>{price}</td>
-      <td>
+      </span>
+      <span className="tariff-price">{price}</span>
+      <span className="tariff-action">
         {!tariff.deletable ? (
           <span className="field-hint">{t("tariffs.inUse")}</span>
         ) : confirming ? (
@@ -98,8 +92,8 @@ function TariffRow({ tariff, service, current }: { tariff: Tariff; service: Flat
             {t("common.delete")}
           </button>
         )}
-      </td>
-    </tr>
+      </span>
+    </li>
   );
 }
 

@@ -198,7 +198,8 @@ textarea { min-height: 6em; }
 .service-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
 .service-notes { white-space: pre-line; }
 .subsection { border-top: 2px solid #d5dae3; margin-top: 1rem; }
-.facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.2em 1em; margin: 0.5em 0; }
+.facts { display: flex; flex-wrap: wrap; gap: 0.5em 2em; margin: 0.5em 0; }
+.fact { min-width: 0; }
 .facts dt { color: var(--text-muted); }
 .facts dd { margin: 0; font-weight: 600; }
 .table { border-collapse: collapse; width: 100%; margin: 0.5rem 0 1rem; }
@@ -211,11 +212,7 @@ textarea { min-height: 6em; }
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-/* Narrow screens and large text: stack the meter facts. */
-@media (max-width: 30rem) {
-  .facts { grid-template-columns: 1fr; }
-  .facts dd { margin-bottom: 0.4em; }
-}
+
 
 /* ---------------------------------------------------------- flat page */
 .flat-head h1 { margin-bottom: 0.25em; }
@@ -287,17 +284,11 @@ textarea { min-height: 6em; }
 .chart-tip-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 2px solid; }
 .table-scroll { overflow-x: auto; }
 .unpaid-list { list-style: none; padding: 0; margin: 0; }
-.unpaid-row {
-  display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 0.5rem 1.25rem;
-  padding: 0.6rem 0; border-bottom: 2px solid #d5dae3;
-}
-.unpaid-what { display: flex; flex-wrap: wrap; gap: 0.1em 0.9em; align-items: baseline; }
-.unpaid-amount { font-weight: 700; font-size: 1.1em; text-align: right; white-space: nowrap; }
-.unpaid-row .form-status { grid-column: 1 / -1; }
-@media (max-width: 34rem) {
-  .unpaid-row { grid-template-columns: 1fr auto; }
-  .unpaid-row .btn { grid-column: 1 / -1; justify-self: start; }
-}
+/* Flows by content (not a breakpoint): rem breakpoints ignore the app's own text size. */
+.unpaid-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; padding: 0.6rem 0; border-bottom: 2px solid #d5dae3; }
+.unpaid-what { flex: 1 1 14em; display: flex; flex-wrap: wrap; gap: 0.1em 0.9em; align-items: baseline; min-width: 0; }
+.unpaid-amount { font-weight: 700; font-size: 1.1em; white-space: nowrap; }
+.unpaid-row .form-status { flex-basis: 100%; }
 .charts > *, .card-list > *, .tiles > * { min-width: 0; }
 .table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 30rem) {
@@ -309,3 +300,27 @@ textarea { min-height: 6em; }
 .year-row .row-title { flex: 1 1 12rem; }
 .year-row .row-sub { margin: 0; }
 .year-row--total { border-bottom: none; }
+
+/* ---------------------------------------------------------- language & text size */
+.topbar { align-items: center; }
+.prefs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-left: auto; align-items: center; }
+.seg { display: inline-flex; border: 2px solid #ffffff; border-radius: 8px; overflow: hidden; }
+.seg button {
+  min-height: 48px; min-width: 48px; padding: 0 0.7em;
+  font: inherit; font-weight: 700; color: #ffffff; background: transparent; border: 0; cursor: pointer;
+}
+.seg button + button { border-left: 2px solid #ffffff; }
+.seg button[aria-pressed="true"] { background: #ffffff; color: var(--brand); }
+.seg button:hover:not([aria-pressed="true"]) { background: rgba(255, 255, 255, 0.15); }
+.seg button:focus-visible { outline: 3px solid #ffd27a; outline-offset: -5px; }
+.seg .size-100 { font-size: 0.9em; }
+.seg .size-125 { font-size: 1.05em; }
+.seg .size-150 { font-size: 1.2em; }
+.prefs-error { flex-basis: 100%; margin: 0; padding: 0.25em 0.5em; background: #ffffff; color: var(--danger); border-radius: 6px; font-weight: 600; }
+
+.tariff-zone { margin: 0.5rem 0 1rem; }
+.tariff-list { list-style: none; padding: 0; margin: 0; }
+.tariff-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; padding: 0.5rem 0; border-bottom: 2px solid #d5dae3; }
+.tariff-when { flex: 1 1 12em; }
+.tariff-price { font-weight: 700; }
+.btn { max-width: 100%; white-space: normal; text-align: center; }

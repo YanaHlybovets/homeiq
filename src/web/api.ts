@@ -7,6 +7,7 @@ import type {
   MeterReplace,
   MeterUpdate,
   MeUpdate,
+  UserUpdate,
   ServiceCreate,
   ServiceUpdate,
   TariffCreate,
@@ -57,6 +58,8 @@ const patch = <T>(path: string, body: unknown) => request<T>("PATCH", path, body
 export const api = {
   me: () => get<User>("/me"),
   updateMe: (b: MeUpdate) => patch<User>("/me", b),
+  users: () => get<User[]>("/users"),
+  updateUser: (id: number, b: UserUpdate) => patch<User>(`/users/${id}`, b),
 
   billKinds: (includeArchived = false) => get<BillKind[]>(`/bill-kinds${includeArchived ? "?include_archived=1" : ""}`),
   createBillKind: (b: BillKindCreate) => post<BillKind>("/bill-kinds", b),

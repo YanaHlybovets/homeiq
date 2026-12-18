@@ -176,6 +176,10 @@ export type MeterCreate = z.input<typeof meterCreateSchema>;
 export type MeterUpdate = z.input<typeof meterUpdateSchema>;
 export type MeterReplace = z.input<typeof meterReplaceSchema>;
 export type TariffCreate = z.input<typeof tariffCreateSchema>;
+/** Another user's settings: name and default language (text size stays personal). */
+export const userUpdateSchema = z.object({ display_name: name, locale: z.enum(["uk", "en"]) }).partial().strict();
+export type UserUpdate = z.input<typeof userUpdateSchema>;
+
 export type MeUpdate = z.input<typeof meUpdateSchema>;
 export type EntryCreate = z.input<typeof entryCreateSchema>;
 export type EntryUpdate = z.input<typeof entryUpdateSchema>;

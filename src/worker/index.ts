@@ -9,6 +9,7 @@ import { meters } from "./routes/meters.ts";
 import { services } from "./routes/services.ts";
 import { stats } from "./routes/stats.ts";
 import { tariffs } from "./routes/tariffs.ts";
+import { users } from "./routes/users.ts";
 
 // Only /api/* reaches this Worker (see run_worker_first in wrangler.jsonc);
 // everything else is the React app, served as static assets.
@@ -22,6 +23,7 @@ api.route("/meters", meters);
 api.route("/tariffs", tariffs);
 api.route("/entries", entries);
 api.route("/stats", stats);
+api.route("/users", users);
 
 const app = new Hono<AppEnv>();
 app.route("/api", api);
