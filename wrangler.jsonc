@@ -29,7 +29,7 @@
   ],
 
   // Workers AI (meter photo → reading). Free daily allocation: 10,000 Neurons.
-  "ai": { "binding": "AI" },
+  "ai": { "binding": "AI", "remote": true },
 
   // Non-secret settings. Secrets (ACCESS_TEAM_DOMAIN, ACCESS_AUD,
   // ALLOWED_EMAILS) are set with `wrangler secret put`, never in the repo.
