@@ -8,6 +8,9 @@ export default defineConfig(async () => {
     plugins: [
       cloudflareTest({
         wrangler: { configPath: "./wrangler.jsonc" },
+        // Never connect to Cloudflare from tests: the AI binding is remote-only,
+        // and tests replace the model with aiDeps.run anyway.
+        remoteBindings: false,
         miniflare: {
           // Tests never reach the internet.
           outboundService: () => new Response("blocked in tests", { status: 599 }),

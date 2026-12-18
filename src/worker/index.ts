@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { requireUser, type AppEnv } from "./auth.ts";
 import { HttpError } from "./http.ts";
+import { ai } from "./routes/ai.ts";
 import { billKinds } from "./routes/billKinds.ts";
 import { entries } from "./routes/entries.ts";
 import { flats } from "./routes/flats.ts";
@@ -24,6 +25,7 @@ api.route("/tariffs", tariffs);
 api.route("/entries", entries);
 api.route("/stats", stats);
 api.route("/users", users);
+api.route("/ai", ai);
 
 const app = new Hono<AppEnv>();
 app.route("/api", api);

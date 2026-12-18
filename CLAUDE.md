@@ -37,4 +37,5 @@ npm run types             # regenerate src/worker/worker-configuration.d.ts afte
 - **Accessibility**: base font ≥ 19 px, body text contrast ≥ 7:1, touch targets ≥ 48 px, status never by colour alone, a `<label>` for every input, works at A++ (150%) and 200% zoom.
 - **Secrets** (`ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `ALLOWED_EMAILS`) are Worker secrets, never in the repo. The users' emails never go in the repo.
 - **Flow:** branch → typecheck + tests → commit → PR → the owner merges → Workers Builds deploys `main` to https://homeiq.yanasworks.com.
+- **Meter photos**: the AI result only pre-fills the form; never save it automatically. Photos are never stored. Tests use `aiDeps.run` (fake model); real-model checks use `wrangler dev` (the AI binding is always remote and spends the free daily Neurons, so keep them few).
 - Check UI changes with headless Chrome screenshots (about 500 px wide and desktop) before opening a PR.

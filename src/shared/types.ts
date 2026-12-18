@@ -189,3 +189,15 @@ export interface FlatStats {
     months: { month: number; this_year_milli: number; last_year_milli: number }[];
   }[];
 }
+
+/** What the meter photo recognition found. The form pre-fills it; the user confirms. */
+export interface MeterReading {
+  /** null when nothing usable was read. */
+  value_milli: number | null;
+  /** As the model wrote it, for the "Recognised: …" message. */
+  raw: string;
+  confidence: "high" | "medium" | "low";
+  /** Why confidence was lowered, if it was. */
+  reason: "below_previous" | "implausible_jump" | "unreadable" | "too_many_decimals" | null;
+  notes: string;
+}

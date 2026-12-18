@@ -7,6 +7,7 @@ import type {
   MeterReplace,
   MeterUpdate,
   MeUpdate,
+  ReadMeter,
   UserUpdate,
   ServiceCreate,
   ServiceUpdate,
@@ -15,7 +16,7 @@ import type {
   EntryUpdate,
   EntryPaid,
 } from "../shared/schemas.ts";
-import type { ApiError, BillKind, Entry, EntrySaved, Flat, FlatService, FlatStats, Meter, OverviewStats, PreviousValues, Recalculated, Tariff, User } from "../shared/types.ts";
+import type { ApiError, BillKind, Entry, EntrySaved, Flat, FlatService, FlatStats, Meter, MeterReading, OverviewStats, PreviousValues, Recalculated, Tariff, User } from "../shared/types.ts";
 
 export class ApiRequestError extends Error {
   readonly status: number;
@@ -89,5 +90,6 @@ export const api = {
   setPaid: (id: number, b: EntryPaid) => patch<Entry>(`/entries/${id}/paid`, b),
   overviewStats: (year: number, month: number) => get<OverviewStats>(`/stats/overview?year=${year}&month=${month}`),
   flatStats: (flatId: number, year: number) => get<FlatStats>(`/stats/flat/${flatId}?year=${year}`),
+  readMeter: (b: ReadMeter) => post<MeterReading>("/ai/read-meter", b),
   deleteEntry: (id: number) => request<{ recalculated: Recalculated[] }>("DELETE", `/entries/${id}`),
 };

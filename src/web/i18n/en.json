@@ -182,7 +182,9 @@
     "calculation_error": "Couldn’t calculate the amount. Check the readings.",
     "next_entry_negative": "Not possible: the next entry on {{checked_on}} would then have a lower reading than this one. Check the value, or edit that entry first.",
     "entry_method_changed": "This bill’s calculation method has changed, so the readings of this old entry can’t be edited. You can still change the comment and payment.",
-    "invalid_json": "The form data couldn’t be read. Refresh the page and try again."
+    "invalid_json": "The form data couldn’t be read. Refresh the page and try again.",
+    "ai_daily_cap": "Today’s limit of photo recognitions is used up. Type the reading in; photos will work again tomorrow.",
+    "ai_unavailable": "Photo recognition isn’t available right now. Type the reading in."
   },
   "issues": {
     "invalid": "Please check this field.",
@@ -296,5 +298,19 @@
     "displayNameHint": "How the app addresses you, e.g. “Yana” or “Mum”",
     "language": "Language",
     "notListed": "A person appears here after their first sign-in. Who can sign in is set in Cloudflare Access (see the README)."
+  },
+  "photo": {
+    "take": "Take a meter photo",
+    "reading": "Reading the meter…",
+    "recognised": "Recognised: {{value}} — please check.",
+    "notSure": "The recognition isn’t sure; compare it with the meter.",
+    "unreadable": "Couldn’t read the meter on the photo. Try again closer and straighter, or type it in.",
+    "reason": {
+      "below_previous": "This is lower than the previous reading: check the digits.",
+      "implausible_jump": "This is much higher than usual: check for an extra digit.",
+      "too_many_decimals": "The photo shows more decimals than needed: check it.",
+      "unreadable": "Couldn’t read the meter."
+    },
+    "zoneHint": "On a two-zone meter, wait until the display shows {{code}} ({{zone}}) and take the photo then."
   }
 }

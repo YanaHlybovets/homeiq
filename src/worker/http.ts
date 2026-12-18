@@ -4,10 +4,10 @@ import type { AppEnv } from "./auth.ts";
 
 /** An error the API answers with `{ error: code, ...extra }` and an HTTP status. */
 export class HttpError extends Error {
-  readonly status: 400 | 403 | 404 | 409;
+  readonly status: 400 | 403 | 404 | 409 | 429 | 503;
   readonly code: string;
   readonly extra: Record<string, unknown>;
-  constructor(status: 400 | 403 | 404 | 409, code: string, extra: Record<string, unknown> = {}) {
+  constructor(status: 400 | 403 | 404 | 409 | 429 | 503, code: string, extra: Record<string, unknown> = {}) {
     super(code);
     this.status = status;
     this.code = code;
