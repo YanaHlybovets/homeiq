@@ -324,3 +324,11 @@ textarea { min-height: 6em; }
 .tariff-when { flex: 1 1 12em; }
 .tariff-price { font-weight: 700; }
 .btn { max-width: 100%; white-space: normal; text-align: center; }
+
+/* ---------------------------------------------------------- meter photo */
+.reading { display: grid; gap: 0.5rem; border-radius: 8px; }
+.reading--photo input { border-color: var(--brand); border-width: 3px; background: #f0f4fb; }
+.photo { display: grid; gap: 0.5rem; justify-items: start; }
+.photo-status:empty { display: none; }
+.photo-status p { margin: 0; }
+.notice--check { border-color: var(--brand); background: #f0f4fb; color: var(--text); }

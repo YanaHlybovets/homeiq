@@ -28,10 +28,17 @@
     }
   ],
 
+  // Workers AI (meter photo → reading). Free daily allocation: 10,000 Neurons.
+  "ai": { "binding": "AI" },
+
   // Non-secret settings. Secrets (ACCESS_TEAM_DOMAIN, ACCESS_AUD,
   // ALLOWED_EMAILS) are set with `wrangler secret put`, never in the repo.
   // Local dev overrides ENVIRONMENT from the local vars file (see the example).
   "vars": {
-    "ENVIRONMENT": "prod"
+    "ENVIRONMENT": "prod",
+    // Vision model for meter photos (strict-JSON capable); swap here without code changes.
+    "AI_MODEL": "@cf/qwen/qwen3.8-27b",
+    // Photo recognitions per day (UTC), shared by both users. ~90 Neurons each → well under the free 10,000.
+    "AI_DAILY_CAP": "50"
   }
 }

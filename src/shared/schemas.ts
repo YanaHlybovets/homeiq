@@ -159,6 +159,20 @@ export const entryPreviewSchema = z
   .strict();
 export const entryPaidSchema = z.object({ is_paid: z.boolean(), paid_on: dateSchema.nullish() }).strict();
 
+// ---------------------------------------------------------------- meter photo
+
+/** A JPEG/PNG/WebP photo as a data URL, already shrunk in the browser (about 1280 px, well under 3 MB). */
+export const readMeterSchema = z
+  .object({
+    image: z.string().max(3_000_000).regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/),
+    meter_id: id,
+    zone: zoneSchema,
+    /** The previous value shown in the form, for the plausibility check. */
+    prev_milli: milli.nullable(),
+  })
+  .strict();
+export type ReadMeter = z.input<typeof readMeterSchema>;
+
 // ---------------------------------------------------------------- me
 
 export const meUpdateSchema = z

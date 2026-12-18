@@ -2,7 +2,7 @@
 
 A free, bilingual (Ukrainian / English) web app for tracking utility bills across several flats: meter readings, per-flat tariffs, amounts to pay, payment status, comments and month-over-month / year-over-year statistics. Built for phone and desktop, and for readers with poor eyesight.
 
-**Status:** Phase 5 (languages and accessibility) of the plan in [`docs/plan.md`](docs/plan.md). The app is deployed at `homeiq.yanasworks.com` behind Cloudflare Access.
+**Status:** Phase 6 (meter photo → reading) of the plan in [`docs/plan.md`](docs/plan.md). The app is deployed at `homeiq.yanasworks.com` behind Cloudflare Access.
 
 ## Stack
 
@@ -36,6 +36,9 @@ A free, bilingual (Ukrainian / English) web app for tracking utility bills acros
 - **Charts** (Recharts) load as a separate chunk only on pages that show them. Colours come from a validated colour-blind-safe palette (fixed order: colour follows the flat, never its rank); every chart has a text legend, hover tooltips, and a table view; last year is a dashed grey line so this year stands out.
 - **Languages**: every UI text lives in `src/web/i18n/uk.json` / `en.json`; a test checks both files have the same keys (Ukrainian with all four plural forms), that every key the code uses exists, and that every API error code has a message. **УКР / ENG** and text size **A / A+ / A++** are saved per user (`PATCH /api/me`) and remembered on the device, so a page opens in the right language without flashing the other one.
 - **Accessibility**: Lighthouse accessibility **100** on every page; axe (WCAG 2.2 AA + best practices) clean on states Lighthouse can't reach (open entry dialog, field errors, open setup forms, charts as tables, English at A++). No horizontal scrolling at A++ on a 390 px phone, at A++ with 200% browser zoom, or at 320 px. Layouts flow by content rather than `rem` breakpoints, because media queries ignore the app's own text size.
+- **Meter photo → reading** (`POST /api/ai/read-meter`): the browser shrinks the photo (longest side 1280 px, JPEG); the Worker sends it to a Workers AI vision model with a prompt that explains the meter conventions (black digits = whole m³, red = decimals; T1 = day, T2 = night on two-zone electricity meters) and a strict JSON schema for the answer. The server then checks the number: it must parse, not be below the previous reading, and not jump by more than 10× this meter's average consumption. Otherwise it comes back as low confidence with the reason. The form **pre-fills and highlights the value but never saves on its own**; a reading saved unchanged from a photo gets `source = 'photo_ai'`. **Photos are not stored.**
+  - **Model:** `@cf/qwen/qwen3.8-27b` (set in `wrangler.jsonc` as `AI_MODEL`, so it can be swapped without code changes; `@cf/meta/llama-4-scout-17b-16e-instruct` is the alternative with strict-JSON support). Chosen for its digit reading (OCR), strict JSON output, and no licence-acceptance step (the Llama models need one). Tested on rendered water, two-zone LCD and mechanical electricity meters, including tilted, blurred and glare-covered versions: all read exactly; with the wrong register on screen it declines instead of guessing.
+  - **Free tier:** about 90 Neurons per photo (~1,500 input + ~100 output tokens), against 10,000 free Neurons a day. `AI_DAILY_CAP` (default 50 a day, counted atomically in `ai_usage`, UTC days like the free allocation) keeps it far below that. When the cap or the allocation is used up, the form says so and manual entry keeps working.
 - **Migrations are append-only**: `0001_users`, `0002_schema`, `0003_seed_bill_kinds`. Each deploy applies new ones before the new code goes live.
 
 ## Free-tier limits (Cloudflare Free plan, checked 2026-12-03)
@@ -44,7 +47,7 @@ A free, bilingual (Ukrainian / English) web app for tracking utility bills acros
 |---|---|---|
 | Workers | 100,000 requests/day, 10 ms CPU per request; static asset requests free and unlimited | A few hundred API calls a day at most |
 | D1 | 5 M rows read/day, 100 k rows written/day, 500 MB per database, Time Travel 7 days | Tiny: a few dozen entries a month |
-| Workers AI | 10,000 Neurons/day (requests fail after that on the Free plan) | Meter photos, capped per day in the app (Phase 6) |
+| Workers AI | 10,000 Neurons/day (requests fail after that on the Free plan) | Meter photos: ~90 Neurons each, capped at 50 a day (≈ 4,500 Neurons at most) |
 | Workers Builds | 3,000 build minutes/month, 1 concurrent build | About 1 minute per deploy |
 | Cloudflare Access | Free Zero Trust plan | 2 users |
 

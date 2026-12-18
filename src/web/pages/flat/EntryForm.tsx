@@ -12,6 +12,7 @@ import type { Entry, FlatService, PreviousValues, Recalculated } from "../../../
 import { api, ApiRequestError } from "../../api.ts";
 import { Checkbox, DateInput, DecimalInput, FormStatus, TextArea } from "../../components/Form.tsx";
 import { serviceName, today, useFormat, useLocale } from "../../format.ts";
+import { PhotoButton } from "./PhotoButton.tsx";
 
 export interface SavedResult {
   message: string;
@@ -62,6 +63,8 @@ function EntryForm({ service, entry, onSaved, close }: { service: FlatService; e
   const [isPaid, setIsPaid] = useState(entry?.is_paid ?? false);
   const [paidOn, setPaidOn] = useState(entry?.paid_on ?? today());
   const [numberErrors, setNumberErrors] = useState<Set<string>>(new Set());
+  /** Values that came from a photo, by input; saved with source "photo_ai" if still unchanged. */
+  const [fromPhoto, setFromPhoto] = useState<Record<string, string>>({});
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date);
@@ -87,7 +90,13 @@ function EntryForm({ service, entry, onSaved, close }: { service: FlatService; e
         const amountKop = parseAmountKop(amount)!;
         return entry ? api.updateEntry(entry.id, { ...common, amount_kop: amountKop }) : api.createEntry({ flat_service_id: service.id, ...common, amount_kop: amountKop });
       }
-      const readings = prev.data!.meters.flatMap((m) => m.zones.map((z) => ({ meter_id: m.id, zone: z.zone, value_milli: parseMilli(values[key(m.id, z.zone)] ?? "")! })));
+      const readings = prev.data!.meters.flatMap((m) =>
+        m.zones.map((z) => {
+          const k = key(m.id, z.zone);
+          const typed = values[k] ?? "";
+          return { meter_id: m.id, zone: z.zone, value_milli: parseMilli(typed)!, source: fromPhoto[k] === typed ? ("photo_ai" as const) : ("manual" as const) };
+        }),
+      );
       return entry ? api.updateEntry(entry.id, { ...common, readings }) : api.createEntry({ flat_service_id: service.id, ...common, readings });
     },
     onSuccess: (r) => done(t("entry.saved"), r.recalculated),
@@ -136,15 +145,27 @@ function EntryForm({ service, entry, onSaved, close }: { service: FlatService; e
                     : t("entry.previousInitial", { value: fmt.milli(z.prev_milli), unit: fmt.unit(prev.data.unit) });
               const label = z.zone === "single" ? t("entry.reading", { unit: fmt.unit(prev.data.unit) }) : t("entry.readingZone", { zone: t(`zones.${z.zone}`), unit: fmt.unit(prev.data.unit) });
               return (
-                <DecimalInput
-                  key={k}
-                  label={label}
-                  hint={prevText}
-                  value={values[k] ?? ""}
-                  onChange={(e) => setValues({ ...values, [k]: e.target.value })}
-                  required
-                  error={numberErrors.has(k) ? t("issues.number") : serverIssue(save.error, m.id, z.zone, t, fmt)}
-                />
+                <div key={k} className={fromPhoto[k] !== undefined && fromPhoto[k] === values[k] ? "reading reading--photo" : "reading"}>
+                  <DecimalInput
+                    label={label}
+                    hint={prevText}
+                    value={values[k] ?? ""}
+                    onChange={(e) => setValues({ ...values, [k]: e.target.value })}
+                    required
+                    error={numberErrors.has(k) ? t("issues.number") : serverIssue(save.error, m.id, z.zone, t, fmt)}
+                  />
+                  <PhotoButton
+                    meterId={m.id}
+                    zone={z.zone}
+                    prevMilli={z.prev_milli}
+                    label={z.zone === "single" ? m.label : `${m.label}, ${t(`zones.${z.zone}`)}`}
+                    onRead={(r) => {
+                      const text = toInput(r.value_milli!, 3, fmt.locale);
+                      setValues((v) => ({ ...v, [k]: text }));
+                      setFromPhoto((p) => ({ ...p, [k]: text }));
+                    }}
+                  />
+                </div>
               );
             })}
           </fieldset>
