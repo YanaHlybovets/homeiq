@@ -1,0 +1,6 @@
+# Cloudflare static asset headers. The service worker and manifest must be
+# re-checked on every visit, so a new deploy reaches installed apps quickly.
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache

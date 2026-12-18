@@ -38,4 +38,6 @@ npm run types             # regenerate src/worker/worker-configuration.d.ts afte
 - **Secrets** (`ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `ALLOWED_EMAILS`) are Worker secrets, never in the repo. The users' emails never go in the repo.
 - **Flow:** branch → typecheck + tests → commit → PR → the owner merges → Workers Builds deploys `main` to https://homeiq.yanasworks.com.
 - **Meter photos**: the AI result only pre-fills the form; never save it automatically. Photos are never stored. Tests use `aiDeps.run` (fake model); real-model checks use `wrangler dev` (the AI binding is always remote and spends the free daily Neurons, so keep them few).
+- **Backup format** (`src/shared/backup.ts`): a migration that adds a table or column must add it to `BACKUP_TABLES` too (a test fails otherwise). Import only ever writes into an empty database.
+- **Service worker** (`public/sw.js`) caches the app shell only, never `/api`. Bump its cache names when changing its caching rules.
 - Check UI changes with headless Chrome screenshots (about 500 px wide and desktop) before opening a PR.

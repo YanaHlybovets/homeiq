@@ -5,9 +5,11 @@ import { BrowserRouter } from "react-router";
 import { App } from "./App.tsx";
 import "./i18n/index.ts";
 import { applyStoredPrefs } from "./prefs.ts";
+import { registerServiceWorker } from "./pwa.ts";
 import "./styles/base.css";
 
 applyStoredPrefs();
+registerServiceWorker();
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true } },
