@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAmount, formatMilli, formatPriceE4, formatUah, parseAmountKop, parseDecimal, parseMilli, parsePriceE4, todayInKyiv, toInput } from "../src/shared/money.ts";
+import { formatAmount, formatMilli, formatPriceE4, formatQuantity, formatUah, parseAmountKop, parseDecimal, parseMilli, parsePriceE4, todayInKyiv, toInput } from "../src/shared/money.ts";
 
 const NBSP = " ";
 
@@ -72,6 +72,9 @@ describe("formatting", () => {
   it("meter values always show 3 decimals", () => {
     expect(formatMilli(5500, "uk")).toBe("5,500");
     expect(formatMilli(126000, "en")).toBe("126.000");
+    expect(formatQuantity(258000, "uk")).toBe("258");
+    expect(formatQuantity(5970, "uk")).toBe("5,97");
+    expect(formatQuantity(1234567, "en")).toBe("1,234.567");
     expect(formatMilli(1234567, "uk")).toBe(`1${NBSP}234,567`);
     expect(formatMilli(1, "uk")).toBe("0,001");
   });

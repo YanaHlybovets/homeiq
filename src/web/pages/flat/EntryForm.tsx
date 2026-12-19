@@ -141,8 +141,8 @@ function EntryForm({ service, entry, onSaved, close }: { service: FlatService; e
                 z.prev_milli === null
                   ? t("entry.noPrevious")
                   : z.prev_date
-                    ? t("entry.previous", { value: fmt.milli(z.prev_milli), unit: fmt.unit(prev.data.unit), date: fmt.date(z.prev_date) })
-                    : t("entry.previousInitial", { value: fmt.milli(z.prev_milli), unit: fmt.unit(prev.data.unit) });
+                    ? t("entry.previous", { value: fmt.qty(z.prev_milli), unit: fmt.unit(prev.data.unit), date: fmt.date(z.prev_date) })
+                    : t("entry.previousInitial", { value: fmt.qty(z.prev_milli), unit: fmt.unit(prev.data.unit) });
               const label = z.zone === "single" ? t("entry.reading", { unit: fmt.unit(prev.data.unit) }) : t("entry.readingZone", { zone: t(`zones.${z.zone}`), unit: fmt.unit(prev.data.unit) });
               return (
                 <div key={k} className={fromPhoto[k] !== undefined && fromPhoto[k] === values[k] ? "reading reading--photo" : "reading"}>
@@ -259,7 +259,7 @@ function Preview({ data, values, settingsLink }: { data: PreviousValues; values:
         problems.push(
           <p key={`n-${m.id}-${z.zone}`} className="notice notice--warn">
             {m.label}
-            {z.zone !== "single" ? ` (${t(`zones.${z.zone}`)})` : ""}: {t("entry.negative", { prev: fmt.milli(z.prev_milli) })}{" "}
+            {z.zone !== "single" ? ` (${t(`zones.${z.zone}`)})` : ""}: {t("entry.negative", { prev: fmt.qty(z.prev_milli) })}{" "}
             <Link to={settingsLink}>{t("entry.replaceMeter")}</Link>
           </p>,
         );
@@ -268,7 +268,7 @@ function Preview({ data, values, settingsLink }: { data: PreviousValues; values:
       const amount = lineAmountKop(consumption, price);
       total += amount;
       const label = data.meters.length > 1 || z.zone !== "single" ? `${m.label}${z.zone !== "single" ? `, ${t(`zones.${z.zone}`)}` : ""}: ` : "";
-      lines.push(label + t("entry.line", { consumption: fmt.milli(consumption), unit: fmt.unit(data.unit), price: formatPriceE4(price, fmt.locale), amount: fmt.uah(amount) }));
+      lines.push(label + t("entry.line", { consumption: fmt.qty(consumption), unit: fmt.unit(data.unit), price: formatPriceE4(price, fmt.locale), amount: fmt.uah(amount) }));
     }
   }
 
@@ -294,7 +294,7 @@ function serverIssue(error: unknown, meterId: number, zone: Zone, t: TFunction, 
   const issues = (error.body.issues ?? []) as { code: string; meterId?: number; zone?: Zone; prevMilli?: number }[];
   const issue = issues.find((i) => i.meterId === meterId && i.zone === zone);
   if (!issue) return null;
-  if (issue.code === "negative_consumption") return t("entry.negative", { prev: fmt.milli(issue.prevMilli!) });
+  if (issue.code === "negative_consumption") return t("entry.negative", { prev: fmt.qty(issue.prevMilli!) });
   return t("issues.invalid");
 }
 

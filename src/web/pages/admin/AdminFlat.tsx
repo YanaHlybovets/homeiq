@@ -5,6 +5,7 @@ import { Link, useParams } from "react-router";
 import type { Flat } from "../../../shared/types.ts";
 import { api } from "../../api.ts";
 import { FormStatus, TextArea, TextInput, useFieldError } from "../../components/Form.tsx";
+import { Icon } from "../../components/Icon.tsx";
 import { Loaded } from "../../components/Query.tsx";
 import { AddServiceForm } from "./AddServiceForm.tsx";
 import { ServiceCard } from "./ServiceCard.tsx";
@@ -17,9 +18,10 @@ export function AdminFlat() {
 
   return (
     <>
-      <p>
-        <Link to="/admin/flats">← {t("admin.flatsTab")}</Link>
-      </p>
+      <Link to="/admin/flats" className="back-link">
+        <Icon name="chevronLeft" size={18} />
+        {t("admin.flatsTab")}
+      </Link>
       <Loaded query={flat}>{(f) => <FlatDetails flat={f} />}</Loaded>
       <section aria-labelledby="services-title">
         <h2 id="services-title">{t("services.title")}</h2>

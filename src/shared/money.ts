@@ -72,6 +72,11 @@ export function formatMilli(milli: number, locale: Locale): string {
   return formatNumber(milli, 3, locale, 3);
 }
 
+/** Consumption for reading, without trailing zeros: 258000 → "258", 5970 → "5,97" (uk). */
+export function formatQuantity(milli: number, locale: Locale): string {
+  return formatNumber(milli, 3, locale, 0);
+}
+
 /** Tariff: 300000 → "30,00", 301750 → "30,175"; 2 to 4 decimals. */
 export function formatPriceE4(priceE4: number, locale: Locale): string {
   return formatNumber(priceE4, 4, locale, 2);

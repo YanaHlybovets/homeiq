@@ -11,10 +11,6 @@
     "flats": "Flats",
     "admin": "Settings"
   },
-  "hello": {
-    "greeting": "Welcome, {{name}}!",
-    "signedInAs": "You are signed in as {{email}}"
-  },
   "state": {
     "loading": "Loading…",
     "error": "Couldn’t load the data. Check your connection and refresh the page.",
@@ -50,20 +46,26 @@
   },
   "overview": {
     "title": "Overview",
-    "yourFlats": "Your flats",
-    "comingSoon": "Totals and statistics for all flats will appear here in the next update. For now, open a flat to enter readings.",
-    "setupFlat": "Set up",
-    "open": "Open",
+    "yourFlats": "Flats",
     "period": "Period",
-    "month": "Month",
     "monthTotal": "Total for {{month}}",
     "unpaidTotal": "Unpaid",
-    "unpaidCount_one": "✗ {{count}} bill",
-    "unpaidCount_other": "✗ {{count}} bills",
-    "allPaid": "✓ Everything is paid",
+    "unpaidCount_one": "{{count}} bill to pay",
+    "unpaidCount_other": "{{count}} bills to pay",
+    "allPaid": "Everything is paid",
     "yearTotal": "Total for {{year}}",
-    "unpaidTitle": "Unpaid bills",
-    "noEntries": "No entries this month"
+    "unpaidTitle": "To pay",
+    "noEntries": "No entries this month",
+    "allPaidShort": "All paid",
+    "toPay_one": "{{count}} to pay",
+    "toPay_other": "{{count}} to pay",
+    "summary": "Summary",
+    "forMonth": "Amounts for {{month}}",
+    "unpaidHint": "Press “Paid” once you have paid",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "thisMonth": "Back to this month",
+    "overdueSince": "Unpaid since {{date}}"
   },
   "flats": {
     "title": "Flats",
@@ -76,7 +78,6 @@
     "sections": "Settings sections",
     "flatsTab": "Flats",
     "kindsTab": "Bill kinds",
-    "usersTab": "Users",
     "backupTab": "Backup"
   },
   "flatForm": {
@@ -212,10 +213,6 @@
   "flat": {
     "thisMonth": "This month: {{month}}",
     "monthTotal": "Total for the month",
-    "paidCount_one": "✓ {{count}} paid",
-    "paidCount_other": "✓ {{count}} paid",
-    "unpaidCount_one": "✗ {{count}} unpaid",
-    "unpaidCount_other": "✗ {{count}} unpaid",
     "noEntryYet": "No entry this month yet",
     "add": "Add",
     "addFor": "Add: {{name}}",
@@ -231,16 +228,18 @@
     "consumption": "Consumption",
     "amount": "Amount",
     "date": "Check date",
-    "status": "Payment"
+    "status": "Payment",
+    "addReading": "Add reading",
+    "addAmount": "Add amount"
   },
   "paid": {
-    "paid": "✓ Paid",
-    "unpaid": "✗ Unpaid",
-    "paidOn": "✓ Paid {{date}}",
-    "markPaid": "Mark as paid",
-    "markUnpaid": "Mark as unpaid",
-    "markPaidFor": "Mark as paid: {{name}}, {{date}}",
-    "markUnpaidFor": "Mark as unpaid: {{name}}, {{date}}"
+    "paid": "Paid",
+    "unpaid": "Unpaid",
+    "paidOn": "Paid {{date}}",
+    "markPaid": "Paid",
+    "markUnpaid": "Undo paid",
+    "markPaidFor": "Paid: {{name}}, {{date}}",
+    "markUnpaidFor": "Undo paid: {{name}}, {{date}}"
   },
   "entry": {
     "newTitle": "New entry: {{name}}",
@@ -294,16 +293,7 @@
     "textSize": "Text size",
     "size100": "Normal text",
     "size125": "Larger text",
-    "size150": "Largest text",
-    "notSaved": "Couldn’t save the setting. Check your connection."
-  },
-  "users": {
-    "title": "Users",
-    "intro": "Change how the app addresses each of you, and the default language. Each person picks their own text size at the top of the page.",
-    "displayName": "Name in the app",
-    "displayNameHint": "How the app addresses you, e.g. “Yana” or “Mum”",
-    "language": "Language",
-    "notListed": "A person appears here after their first sign-in. Who can sign in is set in Cloudflare Access (see the README)."
+    "size150": "Largest text"
   },
   "photo": {
     "take": "Take a meter photo",

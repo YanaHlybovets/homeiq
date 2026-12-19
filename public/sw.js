@@ -1,8 +1,8 @@
 // HomeIQ service worker: caches the app shell only, so the app opens (and
 // shows the offline notice) without a connection. Data from /api is never
 // cached: bills and readings are always fetched live.
-const SHELL_CACHE = "homeiq-shell-v1";
-const ASSET_CACHE = "homeiq-assets-v1";
+const SHELL_CACHE = "homeiq-shell-v2";
+const ASSET_CACHE = "homeiq-assets-v2";
 const MAX_ASSETS = 80;
 const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon.svg"];
 

@@ -1,18 +1,18 @@
-// Chart colours: the validated reference palette (dataviz skill), light mode,
-// checked against this app's white surface with validate_palette.js:
-// all adjacent pairs pass the colour-blindness and normal-vision checks.
-// Slots 3 and 4 are below 3:1 contrast on white, so every chart also has a
-// legend in text and a table view.
-export const SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"] as const;
+// Chart colours, taken from the app's own palette (DESIGN.md): deep green, ochre,
+// slate, plum, moss, clay. No red-orange: terracotta means "unpaid" in this app.
+// Every chart also has a text legend and a table view, so colour is never the only cue.
+export const SERIES = ["#0d5546", "#c08a2e", "#5b6f86", "#8f6a9c", "#6f8f4e", "#a8674a", "#3f8f8a", "#7a6a55"] as const;
 
 /** Colour follows the entity (a flat's position in the full, fixed list), never its rank in the current view. */
 export const seriesColor = (index: number) => SERIES[index % SERIES.length]!;
 
+/** Axis, grid and label colours: the app's text tokens (see base.css). */
 export const CHART = {
-  text: "#111111",
-  muted: "#333333",
-  grid: "#dfe3ea",
-  axis: "#5a6372",
+  text: "#1c1b19",
+  muted: "#4f4c46",
+  grid: "#ebe7df",
+  axis: "#8a857b",
   surface: "#ffffff",
-  fontSize: 16,
+  cursor: "rgba(28, 27, 25, 0.06)",
+  fontSize: 14,
 };

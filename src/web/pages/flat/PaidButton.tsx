@@ -3,16 +3,23 @@ import { useTranslation } from "react-i18next";
 import type { Entry } from "../../../shared/types.ts";
 import { api } from "../../api.ts";
 import { FormStatus } from "../../components/Form.tsx";
+import { Icon } from "../../components/Icon.tsx";
 import { serviceNameOfEntry, today, useFormat, useLocale } from "../../format.ts";
 
-/** Status in words and colour (never colour alone), and one big button to flip it. */
+/** Status in words, colour and an icon (never colour alone). */
 export function PaidStatus({ entry }: { entry: Entry }) {
   const { t } = useTranslation();
   const fmt = useFormat();
   return entry.is_paid ? (
-    <span className="status status--ok">{entry.paid_on ? t("paid.paidOn", { date: fmt.date(entry.paid_on) }) : t("paid.paid")}</span>
+    <span className="status status--ok">
+      <Icon name="check" />
+      {entry.paid_on ? t("paid.paidOn", { date: fmt.date(entry.paid_on) }) : t("paid.paid")}
+    </span>
   ) : (
-    <span className="status status--bad">{t("paid.unpaid")}</span>
+    <span className="status status--bad">
+      <Icon name="clock" />
+      {t("paid.unpaid")}
+    </span>
   );
 }
 
@@ -33,11 +40,12 @@ export function PaidButton({ entry }: { entry: Entry }) {
     <>
       <button
         type="button"
-        className={entry.is_paid ? "btn" : "btn btn--primary"}
+        className={entry.is_paid ? "btn btn--quiet" : "btn btn--pay"}
         onClick={() => toggle.mutate()}
         disabled={toggle.isPending}
         aria-label={entry.is_paid ? t("paid.markUnpaidFor", what) : t("paid.markPaidFor", what)}
       >
+        {!entry.is_paid && <Icon name="check" size={18} />}
         {entry.is_paid ? t("paid.markUnpaid") : t("paid.markPaid")}
       </button>
       <FormStatus error={toggle.error} />
