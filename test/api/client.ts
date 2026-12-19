@@ -2,7 +2,7 @@
 import { env } from "cloudflare:workers";
 import app from "../../src/worker/index.ts";
 
-const devEnv = { ...env, ENVIRONMENT: "dev", DEV_USER_EMAIL: "owner@example.com" };
+export const devEnv = { ...env, ENVIRONMENT: "dev", DEV_USER_EMAIL: "owner@example.com" };
 
 export async function call<T = any>(method: string, path: string, body?: unknown): Promise<{ status: number; body: T }> {
   const res = await app.request(

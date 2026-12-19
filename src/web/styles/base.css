@@ -332,3 +332,19 @@ textarea { min-height: 6em; }
 .photo-status:empty { display: none; }
 .photo-status p { margin: 0; }
 .notice--check { border-color: var(--brand); background: #f0f4fb; color: var(--text); }
+
+/* ---------------------------------------------------------- backup */
+.plain-list { margin: 0; padding-left: 1.25em; color: var(--text-muted); }
+.plain-list li + li { margin-top: 0.25em; }
+.form > * { min-width: 0; }
+.file-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.file-input:focus-visible + .btn { outline: 3px solid var(--focus); outline-offset: 3px; }
+.file-name { overflow-wrap: anywhere; color: var(--text-muted); }
+
+/* ---------------------------------------------------------- offline */
+.offline-banner {
+  margin: 0; padding: 0.75em 1rem;
+  background: #fff8eb; color: #6b3d00; border-bottom: 3px solid #8a5300;
+  font-weight: 600; text-align: center;
+}

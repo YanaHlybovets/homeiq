@@ -16,6 +16,7 @@ import type {
   EntryUpdate,
   EntryPaid,
 } from "../shared/schemas.ts";
+import type { ImportResult } from "../shared/backup.ts";
 import type { ApiError, BillKind, Entry, EntrySaved, Flat, FlatService, FlatStats, Meter, MeterReading, OverviewStats, PreviousValues, Recalculated, Tariff, User } from "../shared/types.ts";
 
 export class ApiRequestError extends Error {
@@ -34,14 +35,10 @@ export class ApiRequestError extends Error {
   }
 }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function send(path: string, init?: RequestInit): Promise<Response> {
   let res: Response;
   try {
-    res = await fetch(`/api${path}`, {
-      method,
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    res = await fetch(`/api${path}`, init);
   } catch {
     throw new ApiRequestError(0, { error: "network_error" });
   }
@@ -49,6 +46,15 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     const errBody = (await res.json().catch(() => ({ error: "server_error" }))) as ApiError & Record<string, unknown>;
     throw new ApiRequestError(res.status, errBody);
   }
+  return res;
+}
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const res = await send(path, {
+    method,
+    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
   return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
 }
 
@@ -91,5 +97,13 @@ export const api = {
   overviewStats: (year: number, month: number) => get<OverviewStats>(`/stats/overview?year=${year}&month=${month}`),
   flatStats: (flatId: number, year: number) => get<FlatStats>(`/stats/flat/${flatId}?year=${year}`),
   readMeter: (b: ReadMeter) => post<MeterReading>("/ai/read-meter", b),
+  /** The backup ZIP and the file name the server suggests. */
+  exportBackup: async (): Promise<{ blob: Blob; filename: string }> => {
+    const res = await send("/export.zip");
+    const filename = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? "homeiq-backup.zip";
+    return { blob: await res.blob(), filename };
+  },
+  importBackup: async (file: File): Promise<ImportResult> =>
+    (await send("/import", { method: "POST", headers: { "Content-Type": file.type || "application/octet-stream" }, body: file })).json() as Promise<ImportResult>,
   deleteEntry: (id: number) => request<{ recalculated: Recalculated[] }>("DELETE", `/entries/${id}`),
 };

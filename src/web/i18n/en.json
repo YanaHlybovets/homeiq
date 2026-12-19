@@ -2,7 +2,8 @@
   "app": {
     "name": "HomeIQ",
     "tagline": "Utility bills for your flats",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "offline": "No internet connection. You can look at the page, but new data will load and save once you’re back online."
   },
   "nav": {
     "label": "Main menu",
@@ -75,7 +76,8 @@
     "sections": "Settings sections",
     "flatsTab": "Flats",
     "kindsTab": "Bill kinds",
-    "usersTab": "Users"
+    "usersTab": "Users",
+    "backupTab": "Backup"
   },
   "flatForm": {
     "name": "Flat name",
@@ -184,7 +186,11 @@
     "entry_method_changed": "This bill’s calculation method has changed, so the readings of this old entry can’t be edited. You can still change the comment and payment.",
     "invalid_json": "The form data couldn’t be read. Refresh the page and try again.",
     "ai_daily_cap": "Today’s limit of photo recognitions is used up. Type the reading in; photos will work again tomorrow.",
-    "ai_unavailable": "Photo recognition isn’t available right now. Type the reading in."
+    "ai_unavailable": "Photo recognition isn’t available right now. Type the reading in.",
+    "import_too_large": "The file is too large (more than 20 MB). Choose the backup file made by HomeIQ.",
+    "import_unreadable": "Couldn’t read this file. Choose the .zip (or homeiq.json) made by “Download copy”.",
+    "import_invalid": "This file isn’t a valid HomeIQ backup, or it’s damaged. Nothing was changed.",
+    "import_not_empty": "HomeIQ already has data, so nothing was restored. A copy can only be restored into an empty HomeIQ."
   },
   "issues": {
     "invalid": "Please check this field.",
@@ -312,5 +318,24 @@
       "unreadable": "Couldn’t read the meter."
     },
     "zoneHint": "On a two-zone meter, wait until the display shows {{code}} ({{zone}}) and take the photo then."
+  },
+  "backup": {
+    "title": "Backup",
+    "exportTitle": "Download a copy",
+    "exportIntro": "One file with all flats, services, meters, tariffs, bills and readings. Download it now and then (for example once a month) and keep it somewhere safe.",
+    "fileJson": "homeiq.json: everything, for restoring",
+    "fileCsv": "entries.csv and readings.csv: for opening in Excel or Google Sheets",
+    "exportButton": "Download copy",
+    "exporting": "Preparing…",
+    "exported": "Saved: {{file}}",
+    "importTitle": "Restore from a copy",
+    "importIntro": "Only for an empty HomeIQ (a new database, before anything is entered). If data already exists, nothing is changed.",
+    "chooseFile": "Backup file (.zip or .json)",
+    "pickButton": "Choose file",
+    "noFile": "No file chosen",
+    "importButton": "Restore",
+    "importing": "Restoring…",
+    "imported": "Restored. Flats: {{flats}} · services: {{services}} · bills: {{entries}} · readings: {{readings}}",
+    "timeTravel": "Cloudflare also keeps its own copy of the database for the last 7 days, so a recent mistake can be undone even without this file."
   }
 }

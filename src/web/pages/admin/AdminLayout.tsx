@@ -17,6 +17,9 @@ export function AdminLayout() {
           <li>
             <NavLink to="/admin/users">{t("admin.usersTab")}</NavLink>
           </li>
+          <li>
+            <NavLink to="/admin/backup">{t("admin.backupTab")}</NavLink>
+          </li>
         </ul>
       </nav>
       <Outlet />

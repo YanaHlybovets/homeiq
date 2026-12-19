@@ -5,6 +5,8 @@ import { Navigate, NavLink, Route, Routes } from "react-router";
 import { api, ApiRequestError } from "./api.ts";
 import { Preferences } from "./components/Preferences.tsx";
 import { applyPrefs } from "./prefs.ts";
+import { useOnline } from "./pwa.ts";
+import { AdminBackup } from "./pages/admin/AdminBackup.tsx";
 import { AdminBillKinds } from "./pages/admin/AdminBillKinds.tsx";
 import { AdminFlat } from "./pages/admin/AdminFlat.tsx";
 import { AdminFlats } from "./pages/admin/AdminFlats.tsx";
@@ -17,6 +19,7 @@ import { Overview } from "./pages/Overview.tsx";
 export function App() {
   const { t } = useTranslation();
   const me = useQuery({ queryKey: ["me"], queryFn: api.me });
+  const online = useOnline();
 
   useEffect(() => {
     if (me.data) applyPrefs(me.data);
@@ -27,6 +30,9 @@ export function App() {
       <a className="skip-link" href="#main">
         {t("app.skipToContent")}
       </a>
+      <div role="status" aria-live="polite">
+        {!online && <p className="offline-banner">{t("app.offline")}</p>}
+      </div>
       <header className="topbar">
         <span className="brand">{t("app.name")}</span>
         <nav aria-label={t("nav.label")}>
@@ -64,6 +70,7 @@ export function App() {
               <Route path="flats/:id" element={<AdminFlat />} />
               <Route path="bill-kinds" element={<AdminBillKinds />} />
               <Route path="users" element={<AdminUsers />} />
+              <Route path="backup" element={<AdminBackup />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
