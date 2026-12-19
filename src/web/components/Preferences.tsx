@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { m } from "motion/react";
 import { useTranslation } from "react-i18next";
 import type { FontScale, Locale } from "../../shared/types.ts";
 import { setPrefs, usePrefs } from "../prefs.ts";
@@ -22,6 +23,8 @@ export function Preferences() {
   const prefs = usePrefs();
   const [open, setOpen] = useState(false);
   const panelId = useId();
+  const langPill = useId();
+  const sizePill = useId();
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -41,7 +44,8 @@ export function Preferences() {
       <div role="group" aria-label={t("prefs.language")} className="seg">
         {LANGS.map((l) => (
           <button key={l.value} type="button" lang={l.value} aria-label={`${l.label}, ${l.name}`} aria-pressed={prefs.locale === l.value} onClick={() => setPrefs({ locale: l.value })}>
-            {l.label}
+            {prefs.locale === l.value && <m.span layoutId={langPill} className="pill" aria-hidden="true" />}
+            <span className="seg-label">{l.label}</span>
           </button>
         ))}
       </div>
@@ -54,7 +58,8 @@ export function Preferences() {
         <div role="group" aria-label={t("prefs.textSize")} className="seg">
           {SIZES.map((s) => (
             <button key={s.value} type="button" aria-label={`${s.label}, ${t(s.key)}`} aria-pressed={prefs.font_scale === s.value} onClick={() => setPrefs({ font_scale: s.value })} className={`size-${s.value}`}>
-              {s.label}
+              {prefs.font_scale === s.value && <m.span layoutId={sizePill} className="pill" aria-hidden="true" />}
+              <span className="seg-label">{s.label}</span>
             </button>
           ))}
         </div>

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { m } from "motion/react";
 import { Link, Navigate, NavLink, Route, Routes } from "react-router";
 import { api, ApiRequestError } from "./api.ts";
 import { BrandMark, Icon, type IconName } from "./components/Icon.tsx";
@@ -45,8 +46,13 @@ export function App() {
               {NAV.map((n) => (
                 <li key={n.to}>
                   <NavLink to={n.to} end={n.end}>
-                    <Icon name={n.icon} size={22} />
-                    {t(n.key)}
+                    {({ isActive }) => (
+                      <>
+                        {isActive && <m.span layoutId="nav-pill" className="pill" aria-hidden="true" />}
+                        <Icon name={n.icon} size={22} />
+                        <span className="nav-label">{t(n.key)}</span>
+                      </>
+                    )}
                   </NavLink>
                 </li>
               ))}

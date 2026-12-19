@@ -51,6 +51,19 @@ A **household ledger**, not a SaaS dashboard. Each screen is a short list of pla
 - **Icons**: one-colour 24px line icons in `components/Icon.tsx`. No emoji in UI.
 - **Charts**: Recharts with a series palette drawn from the app's colours (`charts/palette.ts`: deep green, ochre, slate, plum, moss, clay; never red-orange, which means "unpaid"). This year is accent green, last year dashed grey. Axis and grid use the text tokens; every chart has a text legend and a "Show as table" switch.
 
+## Motion
+
+Motion (`motion/react`, loaded lazily through `LazyMotion` + `src/web/motionFeatures.ts`) with one spring for everything (`bounce 0.18`, `0.4 s`), set in `main.tsx`. `MotionConfig reducedMotion="user"`: with reduced motion everything jumps to its end state.
+
+- **Chosen option glides**: the white pill in УКР/ENG and A/A+/A++ and the green pill behind the active tab are one `layoutId` element that slides to the new choice.
+- **Months turn like pages**: the month name slides in from the side you moved towards; the previous month stays on screen, dimmed, until the next one loads.
+- **Back to this month**: a soft green pill with a return arrow, next to the month on desktop and centred under it on phones; it fades in only when you are away from the current month.
+- **Paid rows leave**: after "Paid", the row slides out to the right and the rows below close the gap.
+- **Jump to the list**: "11 bills to pay ⌄" scrolls smoothly to the list, moves focus to its heading and briefly rings the list in green.
+- Buttons press in slightly (`scale 0.97`); the "Aa" popover grows out of its button.
+
+Never animate on page load or on scroll. Motion only answers something the person did.
+
 ## Do
 
 - Put money on the right and keep it in tabular figures.
