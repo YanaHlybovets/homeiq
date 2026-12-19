@@ -11,10 +11,6 @@
     "flats": "Квартири",
     "admin": "Налаштування"
   },
-  "hello": {
-    "greeting": "Вітаємо, {{name}}!",
-    "signedInAs": "Ви увійшли як {{email}}"
-  },
   "state": {
     "loading": "Завантаження…",
     "error": "Не вдалося завантажити дані. Перевірте з’єднання й оновіть сторінку.",
@@ -50,22 +46,30 @@
   },
   "overview": {
     "title": "Огляд",
-    "yourFlats": "Ваші квартири",
-    "comingSoon": "Суми й статистика за всі квартири з’являться тут у наступному оновленні. Поки що відкрийте квартиру, щоб вносити показники.",
-    "setupFlat": "Налаштувати",
-    "open": "Відкрити",
+    "yourFlats": "Квартири",
     "period": "Період",
-    "month": "Місяць",
     "monthTotal": "Разом за {{month}}",
     "unpaidTotal": "Не оплачено",
-    "unpaidCount_one": "✗ {{count}} рахунок",
-    "unpaidCount_few": "✗ {{count}} рахунки",
-    "unpaidCount_many": "✗ {{count}} рахунків",
-    "unpaidCount_other": "✗ {{count}} рахунку",
-    "allPaid": "✓ Усе оплачено",
+    "unpaidCount_one": "{{count}} рахунок до сплати",
+    "unpaidCount_few": "{{count}} рахунки до сплати",
+    "unpaidCount_many": "{{count}} рахунків до сплати",
+    "unpaidCount_other": "{{count}} рахунку до сплати",
+    "allPaid": "Усе оплачено",
     "yearTotal": "Разом за {{year}} рік",
-    "unpaidTitle": "Неоплачені рахунки",
-    "noEntries": "Цього місяця записів немає"
+    "unpaidTitle": "Що треба оплатити",
+    "noEntries": "Цього місяця записів немає",
+    "allPaidShort": "Усе оплачено",
+    "toPay_one": "{{count}} до сплати",
+    "toPay_few": "{{count}} до сплати",
+    "toPay_many": "{{count}} до сплати",
+    "toPay_other": "{{count}} до сплати",
+    "summary": "Підсумок",
+    "forMonth": "Суми за {{month}}",
+    "unpaidHint": "Натисніть «Оплачено», коли сплатите",
+    "prevMonth": "Попередній місяць",
+    "nextMonth": "Наступний місяць",
+    "thisMonth": "До поточного місяця",
+    "overdueSince": "Не оплачено з {{date}}"
   },
   "flats": {
     "title": "Квартири",
@@ -80,7 +84,6 @@
     "sections": "Розділи налаштувань",
     "flatsTab": "Квартири",
     "kindsTab": "Види рахунків",
-    "usersTab": "Користувачі",
     "backupTab": "Копія"
   },
   "flatForm": {
@@ -218,14 +221,6 @@
   "flat": {
     "thisMonth": "Цей місяць: {{month}}",
     "monthTotal": "Разом за місяць",
-    "paidCount_one": "✓ {{count}} оплачено",
-    "paidCount_few": "✓ {{count}} оплачено",
-    "paidCount_many": "✓ {{count}} оплачено",
-    "paidCount_other": "✓ {{count}} оплачено",
-    "unpaidCount_one": "✗ {{count}} не оплачено",
-    "unpaidCount_few": "✗ {{count}} не оплачено",
-    "unpaidCount_many": "✗ {{count}} не оплачено",
-    "unpaidCount_other": "✗ {{count}} не оплачено",
     "noEntryYet": "Ще немає запису цього місяця",
     "add": "Додати",
     "addFor": "Додати: {{name}}",
@@ -241,16 +236,18 @@
     "consumption": "Спожито",
     "amount": "Сума",
     "date": "Дата перевірки",
-    "status": "Оплата"
+    "status": "Оплата",
+    "addReading": "Внести показник",
+    "addAmount": "Внести суму"
   },
   "paid": {
-    "paid": "✓ Оплачено",
-    "unpaid": "✗ Не оплачено",
-    "paidOn": "✓ Оплачено {{date}}",
-    "markPaid": "Позначити оплаченим",
-    "markUnpaid": "Позначити неоплаченим",
-    "markPaidFor": "Позначити оплаченим: {{name}}, {{date}}",
-    "markUnpaidFor": "Позначити неоплаченим: {{name}}, {{date}}"
+    "paid": "Оплачено",
+    "unpaid": "Не оплачено",
+    "paidOn": "Оплачено {{date}}",
+    "markPaid": "Оплачено",
+    "markUnpaid": "Скасувати оплату",
+    "markPaidFor": "Оплачено: {{name}}, {{date}}",
+    "markUnpaidFor": "Скасувати оплату: {{name}}, {{date}}"
   },
   "entry": {
     "newTitle": "Новий запис: {{name}}",
@@ -304,16 +301,7 @@
     "textSize": "Розмір тексту",
     "size100": "Звичайний текст",
     "size125": "Більший текст",
-    "size150": "Найбільший текст",
-    "notSaved": "Не вдалося зберегти налаштування. Перевірте з’єднання."
-  },
-  "users": {
-    "title": "Користувачі",
-    "intro": "Тут можна змінити, як вас називає застосунок, і мову за замовчуванням. Розмір тексту кожен обирає для себе вгорі сторінки.",
-    "displayName": "Ім’я в застосунку",
-    "displayNameHint": "Як застосунок звертається до вас, напр. «Яна» або «Мама»",
-    "language": "Мова",
-    "notListed": "Людина з’являється тут після першого входу. Хто може входити, налаштовується в Cloudflare Access (див. README)."
+    "size150": "Найбільший текст"
   },
   "photo": {
     "take": "Сфотографувати лічильник",

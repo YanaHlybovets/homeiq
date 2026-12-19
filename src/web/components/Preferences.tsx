@@ -1,8 +1,7 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { FontScale, Locale, User } from "../../shared/types.ts";
-import { api } from "../api.ts";
-import { applyPrefs } from "../prefs.ts";
+import type { FontScale, Locale } from "../../shared/types.ts";
+import { setPrefs, usePrefs } from "../prefs.ts";
 
 const LANGS: { value: Locale; label: string; name: string }[] = [
   { value: "uk", label: "УКР", name: "Українська" },
@@ -14,48 +13,52 @@ const SIZES: { value: FontScale; label: string; key: string }[] = [
   { value: 150, label: "A++", key: "prefs.size150" },
 ];
 
-/** УКР / ENG and A / A+ / A++ in the top bar. Applied at once, then saved for this user. */
-export function Preferences({ user }: { user: User }) {
+/**
+ * УКР / ENG and A / A+ / A++ in the top bar, remembered on this device.
+ * On phones the text size folds into an "Aa" button, so the bar keeps room for the name.
+ */
+export function Preferences() {
   const { t } = useTranslation();
-  const qc = useQueryClient();
-  const save = useMutation({
-    mutationFn: (patch: { locale?: Locale; font_scale?: FontScale }) => api.updateMe(patch),
-    onMutate: (patch) => {
-      const next = { ...user, ...patch };
-      applyPrefs(next);
-      qc.setQueryData(["me"], next);
-      return { previous: user };
-    },
-    onError: (_e, _p, ctx) => {
-      if (ctx) {
-        applyPrefs(ctx.previous);
-        qc.setQueryData(["me"], ctx.previous);
-      }
-    },
-    onSuccess: (u) => qc.setQueryData(["me"], u),
-  });
+  const prefs = usePrefs();
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onDown = (e: PointerEvent) => !root.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, [open]);
 
   return (
-    <div className="prefs">
+    <div className="prefs" ref={root}>
       <div role="group" aria-label={t("prefs.language")} className="seg">
         {LANGS.map((l) => (
-          <button key={l.value} type="button" lang={l.value} aria-label={`${l.label}, ${l.name}`} aria-pressed={user.locale === l.value} onClick={() => save.mutate({ locale: l.value })}>
+          <button key={l.value} type="button" lang={l.value} aria-label={`${l.label}, ${l.name}`} aria-pressed={prefs.locale === l.value} onClick={() => setPrefs({ locale: l.value })}>
             {l.label}
           </button>
         ))}
       </div>
-      <div role="group" aria-label={t("prefs.textSize")} className="seg">
-        {SIZES.map((s) => (
-          <button key={s.value} type="button" aria-label={`${s.label}, ${t(s.key)}`} aria-pressed={user.font_scale === s.value} onClick={() => save.mutate({ font_scale: s.value })} className={`size-${s.value}`}>
-            {s.label}
-          </button>
-        ))}
+      <button type="button" className="btn prefs-toggle" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(!open)}>
+        <span aria-hidden="true">Aa</span>
+        <span className="visually-hidden">{t("prefs.textSize")}</span>
+      </button>
+      <div id={panelId} className="prefs-size" data-open={open || undefined}>
+        <p className="prefs-size-title">{t("prefs.textSize")}</p>
+        <div role="group" aria-label={t("prefs.textSize")} className="seg">
+          {SIZES.map((s) => (
+            <button key={s.value} type="button" aria-label={`${s.label}, ${t(s.key)}`} aria-pressed={prefs.font_scale === s.value} onClick={() => setPrefs({ font_scale: s.value })} className={`size-${s.value}`}>
+              {s.label}
+            </button>
+          ))}
+        </div>
       </div>
-      {save.isError && (
-        <p role="alert" className="prefs-error">
-          {t("prefs.notSaved")}
-        </p>
-      )}
     </div>
   );
 }

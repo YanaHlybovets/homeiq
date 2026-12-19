@@ -57,6 +57,15 @@ describe("GET /api/me", () => {
     expect(prod.status).toBe(401);
   });
 
+  it("lets everyone in as the shared family account when PUBLIC_MODE is on", async () => {
+    const open = await get({}, { ...env, PUBLIC_MODE: "on" });
+    expect(open.status).toBe(200);
+    expect(await open.json()).toMatchObject({ email: "family@homeiq.public" });
+
+    const closed = await get({}, { ...env, PUBLIC_MODE: "off" });
+    expect(closed.status).toBe(401);
+  });
+
   it("answers unknown API paths with JSON 404", async () => {
     const res = await app.request("/api/nope", { headers: { "Cf-Access-Jwt-Assertion": await signer.sign({ email: "owner@example.com" }) } }, env);
     expect(res.status).toBe(404);

@@ -8,9 +8,15 @@ export type AppEnv = { Bindings: Cloudflare.Env; Variables: { user: User } };
 /** Swappable in tests, so they never fetch real Access certificates. */
 export const authDeps: { jwksFetcher: JwksFetcher } = { jwksFetcher: defaultJwksFetcher };
 
+/** The one shared account everyone uses when PUBLIC_MODE is "on". */
+export const PUBLIC_USER_EMAIL = "family@homeiq.public";
+
 /**
- * Who is calling: a verified Cloudflare Access login, or, only when
- * ENVIRONMENT is "dev", the DEV_USER_EMAIL from the local vars file.
+ * Who is calling:
+ * - PUBLIC_MODE "on" (the owner's choice: the data is not sensitive and the
+ *   app must open without a login): everyone is the shared family account;
+ * - otherwise a verified Cloudflare Access login, or, only when ENVIRONMENT
+ *   is "dev", the DEV_USER_EMAIL from the local vars file.
  * 401 = no login token; 403 = token invalid or email not allowed.
  */
 export const requireUser = createMiddleware<AppEnv>(async (c, next) => {
@@ -24,6 +30,7 @@ async function callerEmail(
   env: Cloudflare.Env,
   token: string | undefined,
 ): Promise<string | { error: string; status: 401 | 403 }> {
+  if (env.PUBLIC_MODE === "on") return PUBLIC_USER_EMAIL;
   if (env.ENVIRONMENT === "dev" && env.DEV_USER_EMAIL) return env.DEV_USER_EMAIL.trim().toLowerCase();
   if (!token) return { error: "unauthenticated", status: 401 };
   const emails = parseEmails(env.ALLOWED_EMAILS);

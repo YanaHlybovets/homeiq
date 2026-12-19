@@ -4,10 +4,11 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import type { Entry, FlatService } from "../../../shared/types.ts";
 import { api } from "../../api.ts";
+import { FlatCharts } from "../../charts/lazy.tsx";
 import { Select } from "../../components/Form.tsx";
+import { Icon } from "../../components/Icon.tsx";
 import { Loaded } from "../../components/Query.tsx";
 import { formatMonth, serviceName, serviceNameOfEntry, today, useFormat, useLocale } from "../../format.ts";
-import { FlatCharts } from "../../charts/lazy.tsx";
 import { EntryDialog, type SavedResult } from "./EntryForm.tsx";
 import { PaidButton, PaidStatus } from "./PaidButton.tsx";
 
@@ -32,14 +33,21 @@ export function FlatPage() {
 
   return (
     <>
+      <Link to="/flats" className="back-link">
+        <Icon name="chevronLeft" size={18} />
+        {t("flats.title")}
+      </Link>
       <Loaded query={flat}>
         {(f) => (
-          <header className="flat-head">
-            <h1>{f.name}</h1>
-            {f.address && <p className="row-sub">{f.address}</p>}
-            <p>
-              <Link to={`/admin/flats/${f.id}`}>{t("flat.setup")}</Link>
-            </p>
+          <header className="page-head">
+            <div>
+              <h1>{f.name}</h1>
+              {f.address && <p className="row-sub">{f.address}</p>}
+            </div>
+            <Link className="btn btn--quiet flat-setup" to={`/admin/flats/${f.id}`}>
+              <Icon name="settings" size={18} />
+              {t("flat.setup")}
+            </Link>
           </header>
         )}
       </Loaded>
@@ -94,54 +102,70 @@ function MonthSection({ period, services, entries, onOpen, flatId }: { period: s
   const locale = useLocale();
   const fmt = useFormat();
   const total = entries.reduce((s, e) => s + e.amount_kop, 0);
-  const paid = entries.filter((e) => e.is_paid).length;
+  const unpaid = entries.filter((e) => !e.is_paid).length;
   const visible = services.filter((s) => s.is_visible);
 
   return (
     <section aria-labelledby="month-title">
-      <h2 id="month-title">{t("flat.thisMonth", { month: formatMonth(period, locale) })}</h2>
-      <div className="summary card">
-        <p>
-          {t("flat.monthTotal")}: <strong className="big-number">{fmt.uah(total)}</strong>
-        </p>
-        {entries.length > 0 && (
-          <p>
-            <span className="status status--ok">{t("flat.paidCount", { count: paid })}</span> · <span className={entries.length - paid ? "status status--bad" : "status"}>{t("flat.unpaidCount", { count: entries.length - paid })}</span>
-          </p>
-        )}
+      <div className="section-head">
+        <h2 id="month-title">{t("flat.thisMonth", { month: formatMonth(period, locale) })}</h2>
       </div>
+      <p className="month-total">
+        <span className="muted">{t("flat.monthTotal")}</span>
+        <strong>{fmt.uah(total)}</strong>
+        {entries.length > 0 &&
+          (unpaid ? (
+            <span className="status status--bad">
+              <Icon name="clock" />
+              {t("overview.toPay", { count: unpaid })}
+            </span>
+          ) : (
+            <span className="status status--ok">
+              <Icon name="check" />
+              {t("overview.allPaidShort")}
+            </span>
+          ))}
+      </p>
       {visible.length === 0 && (
         <p className="notice">
           {t("flat.noServices")} <Link to={`/admin/flats/${flatId}`}>{t("flat.setup")}</Link>
         </p>
       )}
-      <ul className="card-list">
+      <ul className="bills">
         {visible.map((s) => {
           const name = serviceName(s, locale);
           const latest = entries.find((e) => e.flat_service_id === s.id); // newest first
+          const addLabel = s.calc_method === "manual_amount" ? t("flat.addAmount") : t("flat.addReading");
           return (
-            <li key={s.id} className="card bill-card">
-              <h3>{name}</h3>
-              {latest ? (
-                <>
-                  <p className="big-number">{fmt.uah(latest.amount_kop)}</p>
-                  <p className="row-sub">
-                    {fmt.date(latest.checked_on)}
-                    {latest.readings.length > 0 && ` · ${fmt.consumption(latest)}`}
-                  </p>
-                  <p>
-                    <PaidStatus entry={latest} />
-                  </p>
-                </>
-              ) : (
-                <p className="row-sub">{t("flat.noEntryYet")}</p>
-              )}
-              <div className="actions">
-                <button type="button" className="btn btn--primary" onClick={() => onOpen({ service: s })} aria-label={t("flat.addFor", { name })}>
-                  + {t("flat.add")}
-                </button>
+            <li key={s.id} className={latest ? "bill" : "bill bill--empty"}>
+              <div className="bill-what">
+                <h3>{name}</h3>
+                <p>{latest ? [fmt.date(latest.checked_on), latest.readings.length > 0 ? fmt.consumption(latest) : null].filter(Boolean).join(" · ") : t("flat.noEntryYet")}</p>
+              </div>
+              <div className="bill-money">
                 {latest && (
-                  <button type="button" className="btn" onClick={() => onOpen({ service: s, entry: latest })} aria-label={`${t("common.edit")}: ${name}, ${fmt.date(latest.checked_on)}`}>
+                  <>
+                    <span className="bill-amount">{fmt.uah(latest.amount_kop)}</span>
+                    <PaidStatus entry={latest} />
+                  </>
+                )}
+              </div>
+              <div className="bill-actions">
+                {/* The month's job first: pay what is unpaid, or enter the reading if there is none yet. */}
+                {latest && !latest.is_paid && <PaidButton entry={latest} />}
+                {latest ? (
+                  // Already entered this month: another entry is rare, so just a small "+" (named for screen readers and on hover).
+                  <button type="button" className="btn btn--quiet btn--icon" onClick={() => onOpen({ service: s })} aria-label={`${addLabel}: ${name}`} title={addLabel}>
+                    <Icon name="plus" size={20} />
+                  </button>
+                ) : (
+                  <button type="button" className="btn btn--primary" onClick={() => onOpen({ service: s })} aria-label={`${addLabel}: ${name}`}>
+                    <Icon name="plus" size={18} />
+                    {addLabel}
+                  </button>
+                )}
+                {latest && (
+                  <button type="button" className="btn btn--quiet" onClick={() => onOpen({ service: s, entry: latest })} aria-label={`${t("common.edit")}: ${name}, ${fmt.date(latest.checked_on)}`}>
                     {t("common.edit")}
                   </button>
                 )}
@@ -177,55 +201,60 @@ function History({ flatId, currentYear, services, onOpen }: { flatId: number; cu
       </div>
       <Loaded query={entries}>
         {(list) => {
-          const shown = serviceId ? list.filter((e) => e.flat_service_id === serviceId) : list;
-          if (shown.length === 0) return <p>{t("flat.noHistory")}</p>;
-          return (
-            <ul className="history">
-              {shown.map((e) => {
-                const service = services.find((s) => s.id === e.flat_service_id)!;
-                const name = serviceNameOfEntry(e, locale);
-                return (
-                  <li key={e.id} className="history-row">
-                    <div className="history-main">
-                      <span className="history-date">{fmt.date(e.checked_on)}</span>
-                      <span className="row-title">{name}</span>
-                    </div>
-                    <dl className="history-facts">
-                      <div>
-                        <dt>{t("flat.consumption")}</dt>
-                        <dd>{fmt.consumption(e)}</dd>
-                      </div>
-                      <div>
-                        <dt>{t("flat.amount")}</dt>
-                        <dd className="amount">{fmt.uah(e.amount_kop)}</dd>
-                      </div>
-                      <div>
-                        <dt>{t("flat.status")}</dt>
-                        <dd>
+          // This month is already shown above, with its actions.
+          const thisPeriod = today().slice(0, 7);
+          const shown = (serviceId ? list.filter((e) => e.flat_service_id === serviceId) : list).filter((e) => e.period !== thisPeriod);
+          if (shown.length === 0) return <p className="panel">{t("flat.noHistory")}</p>;
+          // Newest first, grouped by month with the month's total.
+          const months = [...new Set(shown.map((e) => e.period))];
+          return months.map((period) => {
+            const rows = shown.filter((e) => e.period === period);
+            const label = formatMonth(period, locale);
+            return (
+              <div key={period} className="history-month">
+                <h3 className="month-label">
+                  <span>{label.charAt(0).toUpperCase() + label.slice(1)}</span>
+                  <span className="muted">{fmt.uah(rows.reduce((a, e) => a + e.amount_kop, 0))}</span>
+                </h3>
+                <ul className="bills">
+                  {rows.map((e) => {
+                    const service = services.find((s) => s.id === e.flat_service_id);
+                    const name = serviceNameOfEntry(e, locale);
+                    return (
+                      <li key={e.id} className="bill">
+                        <div className="bill-what">
+                          <p className="bill-name">{name}</p>
+                          <p>
+                            {fmt.date(e.checked_on)}
+                            {e.readings.length > 0 && <> · {fmt.consumption(e)}</>}
+                          </p>
+                        </div>
+                        <div className="bill-money">
+                          <span className="bill-amount">{fmt.uah(e.amount_kop)}</span>
                           <PaidStatus entry={e} />
-                        </dd>
-                      </div>
-                    </dl>
-                    {e.comment && (
-                      <p className="history-comment">
-                        <span aria-hidden="true">💬 </span>
-                        <span className="visually-hidden">{t("flat.comment")}: </span>
-                        {e.comment}
-                      </p>
-                    )}
-                    <div className="actions">
-                      <PaidButton entry={e} />
-                      {service && (
-                        <button type="button" className="btn" onClick={() => onOpen({ service, entry: e })} aria-label={`${t("common.edit")}: ${name}, ${fmt.date(e.checked_on)}`}>
-                          {t("common.edit")}
-                        </button>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          );
+                        </div>
+                        <div className="bill-actions">
+                          {!e.is_paid && <PaidButton entry={e} />}
+                          {service && (
+                            <button type="button" className="btn btn--quiet" onClick={() => onOpen({ service, entry: e })} aria-label={`${t("common.edit")}: ${name}, ${fmt.date(e.checked_on)}`}>
+                              {t("common.edit")}
+                            </button>
+                          )}
+                        </div>
+                        {e.comment && (
+                          <p className="bill-comment">
+                            <Icon name="note" size={16} />
+                            <span className="visually-hidden">{t("flat.comment")}: </span>
+                            {e.comment}
+                          </p>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          });
         }}
       </Loaded>
     </section>
@@ -252,15 +281,24 @@ function FlatStatistics({ flatId, currentYear }: { flatId: number; currentYear: 
             <figure className="card chart">
               <figcaption className="chart-title">{t("charts.byServiceTitle", { year })}</figcaption>
               <ul className="year-list">
-                {[...s.by_service.map((b) => ({ key: String(b.flat_service_id), label: name(b), now: b.this_year_kop, before: b.last_year_kop, total: false })),
-                  { key: "total", label: t("charts.total"), now: s.by_service.reduce((a, b) => a + b.this_year_kop, 0), before: s.by_service.reduce((a, b) => a + b.last_year_kop, 0), total: true }].map((r) => (
+                <li className="year-row year-head" aria-hidden="true">
+                  <span />
+                  <span className="now">{year}</span>
+                  <span className="before">{year - 1}</span>
+                </li>
+                {[
+                  ...s.by_service.map((b) => ({ key: String(b.flat_service_id), label: name(b), now: b.this_year_kop, before: b.last_year_kop, total: false })),
+                  { key: "total", label: t("charts.total"), now: s.by_service.reduce((a, b) => a + b.this_year_kop, 0), before: s.by_service.reduce((a, b) => a + b.last_year_kop, 0), total: true },
+                ].map((r) => (
                   <li key={r.key} className={r.total ? "year-row year-row--total" : "year-row"}>
                     <span className="row-title">{r.label}</span>
-                    <span>
-                      {year}: <strong>{fmt.uah(r.now)}</strong>
+                    <span className="now">
+                      <span className="visually-hidden">{year}: </span>
+                      {fmt.uah(r.now)}
                     </span>
-                    <span className="row-sub">
-                      {year - 1}: {fmt.uah(r.before)}
+                    <span className="before">
+                      <span className="visually-hidden">{year - 1}: </span>
+                      {fmt.uah(r.before)}
                     </span>
                   </li>
                 ))}

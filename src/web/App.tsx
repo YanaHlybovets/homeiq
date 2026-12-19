@@ -1,29 +1,30 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate, NavLink, Route, Routes } from "react-router";
+import { Link, Navigate, NavLink, Route, Routes } from "react-router";
 import { api, ApiRequestError } from "./api.ts";
+import { BrandMark, Icon, type IconName } from "./components/Icon.tsx";
 import { Preferences } from "./components/Preferences.tsx";
-import { applyPrefs } from "./prefs.ts";
 import { useOnline } from "./pwa.ts";
 import { AdminBackup } from "./pages/admin/AdminBackup.tsx";
 import { AdminBillKinds } from "./pages/admin/AdminBillKinds.tsx";
 import { AdminFlat } from "./pages/admin/AdminFlat.tsx";
 import { AdminFlats } from "./pages/admin/AdminFlats.tsx";
 import { AdminLayout } from "./pages/admin/AdminLayout.tsx";
-import { AdminUsers } from "./pages/admin/AdminUsers.tsx";
 import { FlatPage } from "./pages/flat/FlatPage.tsx";
 import { Flats } from "./pages/Flats.tsx";
 import { Overview } from "./pages/Overview.tsx";
 
+const NAV: { to: string; key: string; icon: IconName; end?: boolean }[] = [
+  { to: "/", key: "nav.overview", icon: "home", end: true },
+  { to: "/flats", key: "nav.flats", icon: "building" },
+  { to: "/admin", key: "nav.admin", icon: "settings" },
+];
+
 export function App() {
   const { t } = useTranslation();
+  // Confirms the API answers (and, if the app is ever closed again, that this login is allowed).
   const me = useQuery({ queryKey: ["me"], queryFn: api.me });
   const online = useOnline();
-
-  useEffect(() => {
-    if (me.data) applyPrefs(me.data);
-  }, [me.data]);
 
   return (
     <>
@@ -34,23 +35,25 @@ export function App() {
         {!online && <p className="offline-banner">{t("app.offline")}</p>}
       </div>
       <header className="topbar">
-        <span className="brand">{t("app.name")}</span>
-        <nav aria-label={t("nav.label")}>
-          <ul className="mainnav">
-            <li>
-              <NavLink to="/" end>
-                {t("nav.overview")}
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/flats">{t("nav.flats")}</NavLink>
-            </li>
-            <li>
-              <NavLink to="/admin">{t("nav.admin")}</NavLink>
-            </li>
-          </ul>
-        </nav>
-        {me.data && <Preferences user={me.data} />}
+        <div className="topbar-inner">
+          <Link to="/" className="brand" aria-label={`${t("app.name")}, ${t("nav.overview")}`}>
+            <BrandMark />
+            <span className="brand-word" translate="no">{t("app.name")}</span>
+          </Link>
+          <nav aria-label={t("nav.label")} className="topnav">
+            <ul className="mainnav">
+              {NAV.map((n) => (
+                <li key={n.to}>
+                  <NavLink to={n.to} end={n.end}>
+                    <Icon name={n.icon} size={22} />
+                    {t(n.key)}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <Preferences />
+        </div>
       </header>
       <main id="main" className="page" tabIndex={-1}>
         {me.isPending ? (
@@ -61,7 +64,7 @@ export function App() {
           </p>
         ) : (
           <Routes>
-            <Route path="/" element={<Overview user={me.data} />} />
+            <Route path="/" element={<Overview />} />
             <Route path="/flats" element={<Flats />} />
             <Route path="/flats/:id" element={<FlatPage />} />
             <Route path="/admin" element={<AdminLayout />}>
@@ -69,7 +72,6 @@ export function App() {
               <Route path="flats" element={<AdminFlats />} />
               <Route path="flats/:id" element={<AdminFlat />} />
               <Route path="bill-kinds" element={<AdminBillKinds />} />
-              <Route path="users" element={<AdminUsers />} />
               <Route path="backup" element={<AdminBackup />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

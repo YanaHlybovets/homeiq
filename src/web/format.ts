@@ -1,6 +1,6 @@
 // Display helpers that follow the current language.
 import { useTranslation } from "react-i18next";
-import { formatAmount, formatMilli, formatPriceE4, formatUah } from "../shared/money.ts";
+import { formatAmount, formatMilli, formatPriceE4, formatQuantity, formatUah } from "../shared/money.ts";
 import type { BillKind, Entry, FlatService, Locale, Unit, Zone } from "../shared/types.ts";
 
 export function useLocale(): Locale {
@@ -33,6 +33,8 @@ export function useFormat() {
     /** Amount without the currency, for table cells under a "…, грн" heading. */
     amount: (kop: number) => formatAmount(kop, locale),
     milli: (v: number) => formatMilli(v, locale),
+    /** A meter value or consumption for reading: "23 283", "5,97". */
+    qty: (v: number) => formatQuantity(v, locale),
     /** "30,17 грн за м³": the number never splits from its currency; the rest may wrap on narrow screens. */
     price: (e4: number, unit: Unit | null) => {
       const [currency, ...per] = t("units.uahPer").split(" ");
@@ -40,15 +42,18 @@ export function useFormat() {
       return [amount, ...per, unit ? t(`units.${unit}`) : ""].join(" ").trim();
     },
     date: (iso: string) => formatDate(iso, locale),
+    /** "8 листопада" / "8 November": a day in a sentence. */
+    dayMonth: (iso: string) =>
+      new Intl.DateTimeFormat(locale === "uk" ? "uk-UA" : "en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`)),
     unit: (u: Unit | null) => (u ? t(`units.${u}`) : ""),
-    /** "5,500 м³" or "День 150,000 · Ніч 60,000 кВт·год" (all meters added up); "—" for amounts typed in. */
+    /** "5,5 м³" or "День 150 · Ніч 60 кВт·год" (all meters added up); "—" for amounts typed in. */
     consumption: (e: Entry) => {
       if (e.readings.length === 0) return "—";
       const byZone = new Map<Zone, number>();
       for (const r of e.readings) byZone.set(r.zone, (byZone.get(r.zone) ?? 0) + r.consumption_milli);
       const unit = e.unit ? t(`units.${e.unit}`) : "";
-      if (byZone.size === 1 && byZone.has("single")) return `${formatMilli(byZone.get("single")!, locale)}\u00a0${unit}`;
-      return `${[...byZone].map(([z, v]) => `${t(`zones.${z}`)} ${formatMilli(v, locale)}`).join(" · ")}\u00a0${unit}`;
+      if (byZone.size === 1 && byZone.has("single")) return `${formatQuantity(byZone.get("single")!, locale)}\u00a0${unit}`;
+      return `${[...byZone].map(([z, v]) => `${t(`zones.${z}`)} ${formatQuantity(v, locale)}`).join(" · ")}\u00a0${unit}`;
     },
   };
 }

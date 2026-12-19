@@ -7,7 +7,7 @@
   "compatibility_date": "2026-11-01",
   "observability": { "enabled": true },
 
-  // Only reachable on the custom domain, which sits behind Cloudflare Access.
+  // Only reachable on the custom domain. The app is public (PUBLIC_MODE below).
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "homeiq.yanasworks.com", "custom_domain": true }],
@@ -36,6 +36,9 @@
   // Local dev overrides ENVIRONMENT from the local vars file (see the example).
   "vars": {
     "ENVIRONMENT": "prod",
+    // "on": anyone with the link can open and edit the app, as one shared
+    // family account, no login. Anything else: Cloudflare Access is required.
+    "PUBLIC_MODE": "on",
     // Vision model for meter photos (strict-JSON capable); swap here without code changes.
     "AI_MODEL": "@cf/qwen/qwen3.8-27b",
     // Photo recognitions per day (UTC), shared by both users. ~90 Neurons each → well under the free 10,000.

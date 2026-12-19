@@ -58,13 +58,13 @@ export function MonthlyByFlatChart({ stats, flats }: { stats: OverviewStats; fla
         </table>
       }
     >
-      <ResponsiveContainer width="100%" height={340}>
+      <ResponsiveContainer width="100%" height={300}>
         <BarChart data={data} margin={{ top: 8, right: 8, bottom: 8, left: 8 }}>
           <CartesianGrid vertical={false} stroke={CHART.grid} />
           <XAxis dataKey="period" tickFormatter={label} tick={tick} stroke={CHART.axis} interval="preserveStartEnd" minTickGap={8} />
           <YAxis tickFormatter={axis} tick={tick} stroke={CHART.axis} width={72} label={{ value: t("units.uah"), angle: -90, position: "insideLeft", fill: CHART.muted, fontSize: CHART.fontSize }} />
           <Tooltip
-            cursor={{ fill: "rgba(11, 61, 145, 0.08)" }}
+            cursor={{ fill: CHART.cursor }}
             content={({ active, payload, label: l }) =>
               active && payload?.length ? (
                 <TipBox
@@ -115,9 +115,14 @@ export function YearOverYearChart({ title, rows, year, format, axisFormat, axisL
   const thisColor = SERIES[0];
   const lastColor = CHART.axis; // last year recedes: neutral grey, dashed
   const lastIdx = rows.reduce((acc, r, i) => (r.thisYear !== null ? i : acc), -1);
-  const endLabel = (text: string, idx: number) => (props: { x?: number | string; y?: number | string; index?: number }) =>
+  // When both lines end on the same month, push the higher label up and the lower one down so they never overlap.
+  const end = rows[rows.length - 1];
+  const sameEnd = lastIdx === rows.length - 1 && end?.thisYear != null;
+  const thisHigher = sameEnd && end!.thisYear! >= end!.lastYear;
+  const shift = { this: sameEnd ? (thisHigher ? -8 : 9) : 0, last: sameEnd ? (thisHigher ? 9 : -8) : 0 };
+  const endLabel = (text: string, idx: number, dy = 0) => (props: { x?: number | string; y?: number | string; index?: number }) =>
     props.index === idx ? (
-      <text x={Number(props.x) + 8} y={Number(props.y) + 5} fill={CHART.text} fontSize={CHART.fontSize} fontWeight={600}>
+      <text x={Number(props.x) + 8} y={Number(props.y) + 5 + dy} fill={CHART.text} fontSize={CHART.fontSize} fontWeight={600}>
         {text}
       </text>
     ) : null;
@@ -150,7 +155,7 @@ export function YearOverYearChart({ title, rows, year, format, axisFormat, axisL
         </table>
       }
     >
-      <ResponsiveContainer width="100%" height={300}>
+      <ResponsiveContainer width="100%" height={260}>
         <LineChart data={rows} margin={{ top: 12, right: 56, bottom: 8, left: 8 }}>
           <CartesianGrid vertical={false} stroke={CHART.grid} />
           <XAxis dataKey="month" tickFormatter={(m: number) => monthShort(m, locale)} tick={tick} stroke={CHART.axis} interval="preserveStartEnd" minTickGap={6} />
@@ -170,10 +175,10 @@ export function YearOverYearChart({ title, rows, year, format, axisFormat, axisL
             }
           />
           <Line dataKey="lastYear" stroke={lastColor} strokeWidth={2} strokeDasharray="6 4" dot={false} activeDot={{ r: 5, stroke: CHART.surface, strokeWidth: 2 }} isAnimationActive={false}>
-            <LabelList content={endLabel(String(year - 1), rows.length - 1)} />
+            <LabelList content={endLabel(String(year - 1), rows.length - 1, shift.last)} />
           </Line>
           <Line dataKey="thisYear" stroke={thisColor} strokeWidth={2} dot={{ r: 4, fill: thisColor, stroke: CHART.surface, strokeWidth: 2 }} activeDot={{ r: 6, stroke: CHART.surface, strokeWidth: 2 }} connectNulls={false} isAnimationActive={false}>
-            {lastIdx >= 0 && <LabelList content={endLabel(String(year), lastIdx)} />}
+            {lastIdx >= 0 && <LabelList content={endLabel(String(year), lastIdx, shift.this)} />}
           </Line>
         </LineChart>
       </ResponsiveContainer>
@@ -237,7 +242,7 @@ export function ByKindChart({ stats, year }: { stats: OverviewStats; year: numbe
           <BarChart data={data} layout="vertical" margin={{ top: 4, right: 140, bottom: 4, left: 8 }}>
             <XAxis type="number" hide />
             <YAxis type="category" dataKey="name" tick={{ ...tick, fill: CHART.text }} width={150} stroke={CHART.axis} />
-            <Tooltip cursor={{ fill: "rgba(11, 61, 145, 0.08)" }} content={({ active, payload }) => (active && payload?.length ? <TipBox title={String(payload[0]!.payload.name)} rows={[{ label: t("charts.total"), value: fmt.uah(Number(payload[0]!.value)), color: SERIES[0] }]} /> : null)} />
+            <Tooltip cursor={{ fill: CHART.cursor }} content={({ active, payload }) => (active && payload?.length ? <TipBox title={String(payload[0]!.payload.name)} rows={[{ label: t("charts.total"), value: fmt.uah(Number(payload[0]!.value)), color: SERIES[0] }]} /> : null)} />
             <Bar dataKey="total" fill={SERIES[0]} radius={[0, 4, 4, 0]} maxBarSize={32} isAnimationActive={false}>
               <LabelList dataKey="total" position="right" formatter={(v: unknown) => fmt.uah(Number(v))} fill={CHART.text} fontSize={CHART.fontSize} />
             </Bar>

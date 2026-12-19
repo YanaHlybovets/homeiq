@@ -1,4 +1,4 @@
-// "📷 Take a meter photo" next to a reading input. The result only pre-fills the
+// "Take a meter photo" next to a reading input. The result only pre-fills the
 // input; the user checks it and saves. Photos are not stored anywhere.
 import { useMutation } from "@tanstack/react-query";
 import { useRef } from "react";
@@ -8,6 +8,7 @@ import { api, ApiRequestError } from "../../api.ts";
 import { useErrorText } from "../../components/Form.tsx";
 import { useFormat } from "../../format.ts";
 import { shrinkPhoto } from "../../photo.ts";
+import { Icon } from "../../components/Icon.tsx";
 
 export function PhotoButton({
   meterId,
@@ -50,7 +51,7 @@ export function PhotoButton({
         }}
       />
       <button type="button" className="btn" onClick={() => input.current?.click()} disabled={read.isPending} aria-label={`${t("photo.take")}: ${label}`}>
-        <span aria-hidden="true">📷 </span>
+        <Icon name="camera" size={18} />
         {t("photo.take")}
       </button>
       <div aria-live="polite" className="photo-status">

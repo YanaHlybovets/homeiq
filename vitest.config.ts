@@ -17,6 +17,8 @@ export default defineConfig(async () => {
           bindings: {
             TEST_MIGRATIONS: migrations,
             ENVIRONMENT: "prod",
+            // Tests check the Access login path; public mode has its own test.
+            PUBLIC_MODE: "off",
             ACCESS_TEAM_DOMAIN: "test-team.cloudflareaccess.com",
             ACCESS_AUD: "test-aud",
             ALLOWED_EMAILS: "owner@example.com, Mom@Example.com",
