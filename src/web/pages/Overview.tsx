@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { useRef, useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import type { Flat, OverviewStats, UnpaidEntry } from "../../shared/types.ts";
@@ -27,32 +28,86 @@ function Dashboard({ flats }: { flats: Flat[] }) {
   const now = today();
   const current = toIndex(Number(now.slice(0, 4)), Number(now.slice(5, 7)));
   const [index, setIndex] = useState(current);
+  /** Which way the last move went, so the new month slides in from that side. */
+  const [dir, setDir] = useState(0);
   const { year, month } = fromIndex(index);
   const period = `${year}-${String(month).padStart(2, "0")}`;
-  const stats = useQuery({ queryKey: ["stats", "overview", year, month], queryFn: () => api.overviewStats(year, month) });
-  const step = (d: number) => setIndex((i) => Math.min(current, i + d));
+  // The previous month stays on screen (dimmed) while the next one loads, so nothing jumps.
+  const stats = useQuery({ queryKey: ["stats", "overview", year, month], queryFn: () => api.overviewStats(year, month), placeholderData: keepPreviousData });
+  const go = (to: number) => {
+    const next = Math.min(current, to);
+    setDir(Math.sign(next - index));
+    setIndex(next);
+  };
 
   return (
     <>
       <div className="page-head">
         <div className="month-switch" role="group" aria-label={t("overview.period")}>
-          <button type="button" className="btn" onClick={() => step(-1)} aria-label={t("overview.prevMonth")}>
+          <button type="button" className="btn" onClick={() => go(index - 1)} aria-label={t("overview.prevMonth")}>
             <Icon name="chevronLeft" />
           </button>
-          <h1 aria-live="polite">{capitalise(formatMonth(period, locale))}</h1>
-          <button type="button" className="btn" onClick={() => step(1)} disabled={index >= current} aria-label={t("overview.nextMonth")}>
+          <h1 aria-live="polite">
+            <AnimatePresence mode="popLayout" initial={false} custom={dir}>
+              <m.span key={period} className="month-name" custom={dir} variants={slide} initial="enter" animate="center" exit="exit">
+                {capitalise(formatMonth(period, locale))}
+              </m.span>
+            </AnimatePresence>
+          </h1>
+          <button type="button" className="btn" onClick={() => go(index + 1)} disabled={index >= current} aria-label={t("overview.nextMonth")}>
             <Icon name="chevronRight" />
           </button>
-          {index !== current && (
-            <button type="button" className="btn btn--quiet to-today" onClick={() => setIndex(current)}>
-              {t("overview.thisMonth")}
-            </button>
-          )}
         </div>
+        <AnimatePresence initial={false}>
+          {index !== current && (
+            <m.button
+              key="today"
+              type="button"
+              className="btn to-today"
+              onClick={() => go(current)}
+              initial={{ opacity: 0, x: -8, scale: 0.96 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.12 } }}
+            >
+              <Icon name="undo" size={18} />
+              {t("overview.thisMonth")}
+            </m.button>
+          )}
+        </AnimatePresence>
       </div>
-      <Loaded query={stats}>{(s) => <DashboardBody s={s} year={year} flats={flats} />}</Loaded>
+      <Loaded query={stats}>
+        {(s) => (
+          <div className="month-body" data-loading={stats.isPlaceholderData || undefined} aria-busy={stats.isPlaceholderData}>
+            <DashboardBody s={s} year={Number(s.period.slice(0, 4))} flats={flats} />
+          </div>
+        )}
+      </Loaded>
     </>
   );
+}
+
+/** The month name slides in from the side you moved towards, like turning a page. */
+const slide = {
+  enter: (d: number) => ({ x: d * 28, opacity: 0 }),
+  center: { x: 0, opacity: 1 },
+  exit: (d: number) => ({ x: d * -28, opacity: 0, transition: { duration: 0.15 } }),
+};
+
+/** Scrolls to the to-pay list, moves focus there, and briefly outlines it so the eye lands on it. */
+function useJumpTo() {
+  const reduce = useReducedMotion();
+  return (e: MouseEvent<HTMLAnchorElement>, id: string) => {
+    const heading = document.getElementById(id);
+    const list = heading?.closest("section")?.querySelector<HTMLElement>(".due-groups");
+    if (!heading) return;
+    e.preventDefault();
+    heading.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    heading.focus({ preventScroll: true });
+    history.replaceState(null, "", `#${id}`);
+    if (list && !reduce) {
+      list.animate({ boxShadow: ["0 0 0 0px rgb(13 85 70 / 0)", "0 0 0 6px rgb(13 85 70 / 0.22)", "0 0 0 0px rgb(13 85 70 / 0)"] }, { duration: 1400, delay: 450, easing: "ease-in-out" });
+    }
+  };
 }
 
 function DashboardBody({ s, year, flats }: { s: OverviewStats; year: number; flats: Flat[] }) {
@@ -63,6 +118,7 @@ function DashboardBody({ s, year, flats }: { s: OverviewStats; year: number; fla
   const allFlatIds = flats.map((f) => f.id);
   const flatsForCharts = s.flats.map((f) => ({ id: f.flat_id, name: f.name, colorIndex: allFlatIds.indexOf(f.flat_id) }));
   const monthName = formatMonth(s.period, locale);
+  const jump = useJumpTo();
 
   return (
     <>
@@ -72,7 +128,10 @@ function DashboardBody({ s, year, flats }: { s: OverviewStats; year: number; fla
           <p className="summary-big">{fmt.uah(s.unpaid.total_kop)}</p>
           <p>
             {s.unpaid.count ? (
-              <a href="#unpaid-title">{t("overview.unpaidCount", { count: s.unpaid.count })}</a>
+              <a className="jump" href="#unpaid-title" onClick={(e) => jump(e, "unpaid-title")}>
+                {t("overview.unpaidCount", { count: s.unpaid.count })}
+                <Icon name="chevronDown" size={18} />
+              </a>
             ) : (
               <span className="status status--ok">
                 <Icon name="check" />
@@ -135,7 +194,7 @@ function DashboardBody({ s, year, flats }: { s: OverviewStats; year: number; fla
 
       <section aria-labelledby="unpaid-title">
         <div className="section-head">
-          <h2 id="unpaid-title">{t("overview.unpaidTitle")}</h2>
+          <h2 id="unpaid-title" tabIndex={-1}>{t("overview.unpaidTitle")}</h2>
           {s.unpaid.count > 0 && <p className="muted">{t("overview.unpaidHint")}</p>}
         </div>
         {s.unpaid.entries.length === 0 ? (
@@ -145,22 +204,26 @@ function DashboardBody({ s, year, flats }: { s: OverviewStats; year: number; fla
           </p>
         ) : (
           <div className="due-groups">
+            <AnimatePresence initial={false}>
             {s.flats
               .map((f) => ({ flat: f, rows: s.unpaid.entries.filter((e) => e.flat_id === f.flat_id) }))
               .filter((g) => g.rows.length > 0)
               .map(({ flat, rows }) => (
-                <div key={flat.flat_id} className="due-group">
+                <m.div key={flat.flat_id} className="due-group" layout="position" exit={{ opacity: 0, transition: { duration: 0.2 } }}>
                   <h3 className="month-label">
                     <span>{flat.name}</span>
                     <span className="due-subtotal">{fmt.uah(rows.reduce((a, e) => a + e.amount_kop, 0))}</span>
                   </h3>
                   <ul className="due-list">
-                    {rows.map((e) => (
-                      <UnpaidRow key={e.id} entry={e} />
-                    ))}
+                    <AnimatePresence initial={false}>
+                      {rows.map((e) => (
+                        <UnpaidRow key={e.id} entry={e} />
+                      ))}
+                    </AnimatePresence>
                   </ul>
-                </div>
+                </m.div>
               ))}
+            </AnimatePresence>
           </div>
         )}
       </section>
@@ -195,7 +258,8 @@ function UnpaidRow({ entry }: { entry: UnpaidEntry }) {
     },
   });
   return (
-    <li className="due-row">
+    // Once paid, the row slides out and the rows below close the gap.
+    <m.li className="due-row" layout="position" exit={{ opacity: 0, x: 48, transition: { duration: 0.22, ease: "easeIn" } }}>
       <div className="due-what">
         <span className="due-title">{name}</span>
         {overdue ? (
@@ -213,6 +277,6 @@ function UnpaidRow({ entry }: { entry: UnpaidEntry }) {
         {t("paid.markPaid")}
       </button>
       <FormStatus error={pay.error} />
-    </li>
+    </m.li>
   );
 }

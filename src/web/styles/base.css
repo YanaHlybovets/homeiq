@@ -89,8 +89,13 @@ svg { flex-shrink: 0; }
   min-height: 44px; padding: 0 0.85rem; border-radius: var(--r-sm);
   color: var(--muted); font-weight: 650; text-decoration: none;
 }
-.mainnav a:hover { color: var(--text); background: var(--surface-2); }
-.mainnav a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
+.mainnav a { position: relative; isolation: isolate; }
+.mainnav a:hover:not([aria-current="page"]) { color: var(--text); background: var(--surface-2); }
+.mainnav a[aria-current="page"] { color: var(--accent); }
+.mainnav .pill { background: var(--accent-soft); }
+
+/* The highlight behind the chosen tab or option glides to the new one (Motion layoutId). */
+.pill { position: absolute; inset: 0; z-index: -1; border-radius: inherit; }
 .mainnav svg { display: none; }
 
 /* Phones: the three sections move to a tab bar at the bottom, in reach of a thumb. */
@@ -121,9 +126,12 @@ svg { flex-shrink: 0; }
   min-height: 38px; min-width: 40px; padding: 0 0.6em;
   font: inherit; font-size: 0.875rem; font-weight: 700; color: var(--muted);
   background: transparent; border: 0; border-radius: 6px; cursor: pointer;
+  position: relative; isolation: isolate;
+  transition: color 0.2s;
 }
 .seg button:hover:not([aria-pressed="true"]) { color: var(--text); }
-.seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+.seg button[aria-pressed="true"] { color: var(--text); }
+.seg .pill { background: var(--surface); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 1px 6px rgb(0 0 0 / 0.06); }
 .seg .size-100 { font-size: 0.8rem; }
 .seg .size-125 { font-size: 0.95rem; }
 .seg .size-150 { font-size: 1.1rem; }
@@ -140,7 +148,12 @@ svg { flex-shrink: 0; }
     background: var(--surface); border: 1px solid var(--line); border-radius: var(--r);
     padding: 0.75rem; box-shadow: 0 12px 32px rgb(0 0 0 / 0.14);
   }
-  .prefs-size[data-open] { display: grid; gap: 0.5rem; }
+  .prefs-size[data-open] {
+    display: grid; gap: 0.5rem;
+    transform-origin: top right;
+    transition: opacity 0.16s ease-out, transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+  @starting-style { .prefs-size[data-open] { opacity: 0; transform: translateY(-6px) scale(0.95); } }
   .prefs-size-title { display: block; margin: 0; font-size: 0.875rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
 }
 @media (max-width: 21rem) { .brand-word { display: none; } }
@@ -192,9 +205,10 @@ svg { flex-shrink: 0; }
   font: inherit; font-size: 0.9375rem; font-weight: 700; line-height: 1.2;
   text-decoration: none; text-align: center; white-space: normal;
   cursor: pointer;
-  transition: background-color 0.15s, border-color 0.15s;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
 }
 .btn:hover { background: var(--surface-2); }
+.btn:active:not(:disabled) { transform: scale(0.97); }
 .btn--primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
 .btn--primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 /* "Paid": the friendly confirm action, soft green so a list of them doesn't read as a form. */
@@ -207,7 +221,10 @@ svg { flex-shrink: 0; }
 .btn--big { min-height: 48px; padding: 0.5em 1.4em; font-size: 1rem; }
 .btn:disabled { opacity: 0.55; cursor: progress; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
-@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .btn, .seg button, .month-body, .prefs-size[data-open] { transition: none; }
+  .btn:active:not(:disabled) { transform: none; }
+}
 
 /* ================================================================ forms */
 .form { display: grid; gap: 1.1rem; margin: 1rem 0; }
@@ -280,12 +297,31 @@ textarea { min-height: 5em; resize: vertical; }
 .status svg { width: 1em; height: 1em; }
 
 /* ================================================================ overview */
-.month-switch { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
-.month-switch h1 { min-width: 9ch; text-align: center; white-space: nowrap; }
-@media (max-width: 24rem) { .month-switch h1 { font-size: 1.45rem; min-width: 0; } }
-.month-switch .btn { padding: 0; width: 44px; border-color: var(--line); }
+.month-switch { display: flex; align-items: center; gap: 0.35rem; }
+/* Fixed width (the longest month name), so the arrows never move under the finger. */
+.month-switch h1 {
+  position: relative; width: 12.5ch; margin: 0; overflow: hidden;
+  text-align: center; white-space: nowrap;
+}
+.month-name { display: inline-block; }
+.month-switch .btn { padding: 0; width: 44px; flex: none; border-color: var(--line); }
 .month-switch .btn:disabled { visibility: hidden; } /* no "next" after the current month */
-.to-today { font-weight: 650; font-size: 0.9375rem; margin-left: 0.5rem; }
+.page-head:has(.month-switch) { justify-content: flex-start; align-items: center; }
+/* "Back to this month": a soft pill next to the month, with a return arrow. */
+.to-today {
+  border-color: transparent; background: var(--accent-soft); color: var(--accent);
+  border-radius: 999px; padding-inline: 0.9em 1.1em; white-space: nowrap; font-size: 0.9375rem;
+}
+.to-today:hover { background: #cfe3db; }
+.month-body { transition: opacity 0.2s; }
+.month-body[data-loading] { opacity: 0.55; }
+/* Phones: arrows at the edges, the month in the middle, the way back right under it. */
+@media (max-width: 40rem) {
+  .page-head:has(.month-switch) { flex-direction: column; align-items: stretch; gap: 0.6rem; }
+  .month-switch h1 { flex: 1; width: auto; min-width: 0; }
+  .to-today { align-self: center; }
+}
+@media (max-width: 24rem) { .month-switch h1 { font-size: 1.45rem; } }
 
 .summary-band {
   display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
@@ -299,6 +335,11 @@ textarea { min-height: 5em; resize: vertical; }
 .summary-due .summary-big { color: var(--due); }
 .summary-due--clear .summary-big { color: var(--ok); }
 .summary-due p:last-child { margin: 0; }
+.jump { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 44px; font-weight: 650; }
+.jump svg { transition: transform 0.2s; }
+.jump:hover svg { transform: translateY(2px); }
+#unpaid-title:focus { outline: none; }
+.due-groups { border-radius: var(--r); }
 .summary-facts { margin: 0; display: grid; align-content: center; gap: 0.9rem; padding: 1.25rem 1.5rem; }
 .summary-facts div { display: flex; justify-content: space-between; align-items: baseline; gap: 0.25rem 1rem; flex-wrap: wrap; }
 .summary-facts dt { color: var(--muted); font-weight: 600; }
@@ -471,6 +512,8 @@ a.ledger-row:hover .ledger-name { text-decoration: underline; text-decoration-th
 .steps li { margin: 0.35em 0; }
 .row-list { list-style: none; padding: 0; margin: 0 0 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
 .row-list > li { padding: 0 1.25rem; }
+.row-list > li:not(:has(> .row-link)) { padding-block: 1rem 1.25rem; }
+.row-list > li > .actions { margin-top: 0.85rem; }
 .row-list > li + li { border-top: 1px solid var(--line); }
 .row-list:empty { display: none; }
 .row-link { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25em 1em; min-height: 3.5rem; padding: 0.85em 0; text-decoration: none; color: var(--text); }
