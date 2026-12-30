@@ -55,7 +55,7 @@ A **household ledger**, not a SaaS dashboard. Each screen is a short list of pla
 
 Motion (`motion/react`, loaded lazily through `LazyMotion` + `src/web/motionFeatures.ts`) with one spring for everything (`bounce 0.18`, `0.4 s`), set in `main.tsx`. `MotionConfig reducedMotion="user"`: with reduced motion everything jumps to its end state.
 
-- **Chosen option glides**: the white pill in УКР/ENG and A/A+/A++ and the green pill behind the active tab are one `layoutId` element that slides to the new choice.
+- **Chosen option glides**: the white pill in УКР/ENG and A/A+/A++ and the green pill behind the active tab are one `layoutId` element that slides to the new choice. On phones the tab bar does not glide: the highlight simply appears on the tapped tab.
 - **Months turn like pages**: the month name slides in from the side you moved towards; the previous month stays on screen, dimmed, until the next one loads.
 - **Back to this month**: a soft green pill with a return arrow, next to the month on desktop and centred under it on phones; it fades in only when you are away from the current month.
 - **Paid rows leave**: after "Paid", the row slides out to the right and the rows below close the gap.
