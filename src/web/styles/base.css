@@ -117,6 +117,10 @@ svg { flex-shrink: 0; }
     overflow-wrap: anywhere;
   }
   .mainnav svg { display: block; }
+  /* No glide here: the highlight simply appears on the chosen tab. */
+  .mainnav .pill { display: none; }
+  .mainnav a[aria-current="page"] { background: var(--accent-soft); }
+  .mainnav a:focus-visible { outline-offset: -3px; } /* inside the tab, or the li clips it */
 }
 
 /* Language and text size */
